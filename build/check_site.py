@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 import xml.etree.ElementTree as ET
+from blog_content import ARTICLES
 
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'site'
@@ -61,6 +62,15 @@ for file,page in pages.items():
         reciprocal={a['hreflang']:a['href'] for tag,a in other.tags if tag=='link' and a.get('rel')=='alternate'}
         assert reciprocal==alternates,(file,'non-reciprocal language links')
     assert page.structured,(file,'structured data')
+    postings=[node for graph in page.structured for node in graph.get('@graph',[]) if node.get('@type')=='BlogPosting']
+    if '/blog/' in route and route not in ['/blog/','/pl/blog/']:
+        assert len(postings)==1,(file,'article structured data')
+        posting=postings[0]
+        assert posting['url']==canonical[0] and posting['mainEntityOfPage']['@id']==canonical[0]+'#webpage',(file,'article identity')
+        assert posting['datePublished'] and posting['dateModified'],(file,'article dates')
+        assert any(tag=='time' and a.get('datetime')==posting['datePublished'] for tag,a in page.tags),(file,'visible publication date')
+        assert any(tag=='a' and a.get('href')==('/pl/blog/' if route.startswith('/pl/') else '/blog/') for tag,a in page.tags),(file,'blog hub link')
+        assert not any('mobile-contact' in a.get('class','').split() for tag,a in page.tags),(file,'unobstructed reading')
     for form in [a for tag,a in page.tags if tag=='form']:
         assert not form.get('action','').startswith('mailto:'),(file,'native mailto form action')
         if not CONFIG.get('form_endpoint'):
@@ -70,8 +80,14 @@ for file,page in pages.items():
 
 tree=ET.parse(SITE/'sitemap.xml')
 urls=[node.text for node in tree.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-assert len(urls)==22
+expected={BASE+'/'+(file.relative_to(SITE).as_posix()[:-10] if file.name=='index.html' else file.relative_to(SITE).as_posix()) for file in pages if file.name not in ['404.html','privacy.html','prywatnosc.html']}
+assert len(urls)==len(set(urls)) and set(urls)==expected,('sitemap coverage',set(urls)^expected)
 assert all(resolve(urlparse(url).path) in pages for url in urls)
+for key,article in ARTICLES.items():
+    for language,index in [('en',0),('pl',1)]:
+        page=pages[resolve(article['routes'][index])]
+        companion=ARTICLES[article[language]['next_article']]['routes'][index]
+        assert any(tag=='a' and a.get('href')==companion for tag,a in page.tags),(key,language,'companion article link')
 assert 'Disallow: /' not in (SITE/'robots.txt').read_text()
 assert (SITE/'CNAME').read_text().strip()=='adexabc.com'
 print(f'PASS: {len(pages)} HTML pages, all internal links and anchors, reciprocal languages, metadata, staging indexing and content constraints.')

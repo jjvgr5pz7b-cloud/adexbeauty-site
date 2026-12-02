@@ -15,6 +15,14 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory site
 
 Treści i szablony: `build/generate.py`. Wspólne style i skrypty: `build/site.css`, `build/site.js`, `build/contact.mjs`. Zmieniaj źródła i ponownie generuj `site/`; nie edytuj wygenerowanych stron osobno. Font Plus Jakarta Sans jest dostarczany lokalnie wraz z licencją OFL w `site/assets/fonts/`.
 
+## Blog
+
+Blog znajduje się pod `/blog/` i `/pl/blog/`. Treści, ścieżki oraz daty artykułów są w `build/blog_content.py`. Każdy temat ma wersję EN i PL, opis, sekcje z unikalnymi identyfikatorami, opcjonalne listy, linki do oferty i źródła. Nowy artykuł wymaga obu wersji językowych; generator dodaje strony, hreflang, okruszki, sitemapę i dane BlogPosting. Autorstwo jest przypisane organizacji ADEX, bez fikcyjnej osoby lub deklaracji weryfikacji eksperckiej. Daty należy aktualizować przy publikacji lub faktycznej zmianie treści.
+
+## Tło strony głównej
+
+Obecna strona używa nieruchomego `/assets/hero-poster.webp` (6 602 B). W przebudowie `0aa6a85` odtwarzacz wideo został zastąpiony obrazem. Oryginalny plik `/assets/hero.mp4` (6 317 570 B) pozostał w repozytorium i nie jest obecnie ładowany przez stronę. Wersja sprzed przebudowy odtwarzała film tylko na większych ekranach, z wyłączeniem ograniczonego ruchu i oszczędzania danych. Dodanie bloga nie zmienia tego tła.
+
 ## Uzgodniony zakres
 
 - Zachowana domena robocza `adexabc.com`, stylistyka granatowa i istniejące logo.

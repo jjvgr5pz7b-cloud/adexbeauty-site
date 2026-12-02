@@ -1,10 +1,12 @@
 """Build the existing bilingual GitHub Pages site using Python's standard library."""
 import json
 import hashlib
+from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import urlparse
 from xml.sax.saxutils import escape as xml_escape
+from blog_content import ARTICLES
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
@@ -27,7 +29,9 @@ ROUTES = {
     'quality': ('/quality-compliance/', '/pl/jakosc-i-dokumentacja/'),
     'contact': ('/contact/', '/pl/kontakt/'),
     'privacy': ('/privacy.html', '/pl/prywatnosc.html'),
+    'blog': ('/blog/', '/pl/blog/'),
 }
+ROUTES.update({key: article['routes'] for key, article in ARTICLES.items()})
 LABELS = {
  'en': dict(home='Home', products='Products', manufacturing='Manufacturing', research='R&D', quality='Quality', contact='Contact', privacy='Privacy policy', skip='Skip to content', menu='Menu', language='Language', discuss='Discuss your project', explore='Explore our products', more='Explore this category', related='Explore other categories', product_label='Private label products', inspiration='Product inspiration', enquire='Discuss this product', learn='Learn more', company='Company', product_nav='Product categories', footer='Private label and OEM cosmetics manufacturing. From your idea to the finished product. Poland, European Union.', nda='Ask us about an NDA before sharing formulas or other confidential materials.', individual='MOQ, timelines and production details are agreed individually after discussing your product.'),
  'pl': dict(home='Strona główna', products='Produkty', manufacturing='Produkcja', research='R&D', quality='Jakość', contact='Kontakt', privacy='Polityka prywatności', skip='Przejdź do treści', menu='Menu', language='Język', discuss='Porozmawiajmy o projekcie', explore='Zobacz nasze produkty', more='Poznaj tę kategorię', related='Poznaj inne kategorie', product_label='Produkty pod Twoją marką', inspiration='Inspiracja produktowa', enquire='Zapytaj o ten produkt', learn='Dowiedz się więcej', company='Firma', product_nav='Kategorie produktów', footer='Produkcja kosmetyków private label i OEM. Od Twojego pomysłu do gotowego produktu. Polska, Unia Europejska.', nda='Zapytaj o NDA przed przesłaniem receptur lub innych materiałów poufnych.', individual='MOQ, terminy i szczegóły produkcji ustalamy indywidualnie po omówieniu produktu.'),
@@ -78,6 +82,10 @@ HOME = {
  'pl': dict(title='Producent kosmetyków private label i OEM w Europie | Adex', description='Europejski producent kosmetyków private label i OEM w Polsce. Maski, płatki hydrożelowe oraz pielęgnacja dłoni, stóp i ciała pod Twoją marką.', eyebrow='Produkcja kosmetyków · Polska · Unia Europejska', heading='Producent kosmetyków private label i OEM <em>w Europie.</em>', intro='Twoje kosmetyki, od pomysłu do półki. Receptura, opakowanie, produkcja i wsparcie w dokumentacji połączone wokół Twojej marki.', benefits=[('Produkcja w Polsce','Zakład w Unii Europejskiej.'),('Własne R&D','Baza z katalogu albo nowa receptura.'),('Twój projekt','Warunki ustalane dla produktu.'),('Poufność','NDA przed przekazaniem szczegółów.')], product_head='Kosmetyki w wielu formach.', product_intro='Poznaj kategorie produktów, które rozwijamy i produkujemy pod Twoją marką.', service_head='Jeden partner. Wspólny kierunek.', service_intro='Przynieś pomysł, własną recepturę albo produkt do transferu. Razem omówimy dalszą drogę.', rnd_head='Receptura dopasowana do aplikacji.', rnd_intro='Produkt, opakowanie i sposób użycia są częścią jednej rozmowy. Nasz zespół formulacji rozwija je wspólnie.', quality_head='Partner produkcyjny w Polsce.', quality_intro='Omów produkt z zespołem odpowiedzialnym za rozwój i produkcję. Zapytaj o wizytę w zakładzie i zakres współpracy.', process_head='Od pierwszej rozmowy do gotowego produktu.', process=[('Twój brief','Opowiedz o produkcie, marce i rynku docelowym.'),('Rozwój','Uzgodnij kierunek receptury i wspólnie omów produkt.'),('Przygotowanie','Porozmawiaj o opakowaniu, badaniach i dokumentacji.'),('Produkcja','Produkcja, napełnianie i konfekcja według ustalonego zakresu.'),('Dostawa','Ustal warunki dostawy gotowych produktów.')], contact_head='Opowiedz nam o swoim projekcie.', contact_intro='Jeden produkt, cała linia albo transfer produkcji. Zacznijmy od rozmowy; nie potrzebujesz gotowego briefu.'),
 }
 
+for language in LABELS:
+    LABELS[language]['blog'] = 'Blog'
+    LABELS[language].update({key: article[language]['title'] for key, article in ARTICLES.items()})
+
 SERVICE_LINKS = {
     'en': {'research': 'Explore formulation & development', 'manufacturing': 'Explore manufacturing', 'quality': 'Explore quality & documentation'},
     'pl': {'research': 'Poznaj rozwój receptur', 'manufacturing': 'Poznaj produkcję', 'quality': 'Poznaj jakość i dokumentację'},
@@ -93,18 +101,19 @@ def button(key,lang,label=None,primary=True,query=''):
 def logo(lang): return f'<a class="logo" href="{path("home",lang)}" aria-label="Adex Beauty &amp; Care">{LOGO}<span class="brand-name">ADEX BEAUTY &amp; CARE</span></a>'
 def nav(key,lang):
     t=LABELS[lang]
-    items=''.join(f'<a href="{path(k,lang)}"'+(' aria-current="page"' if k==key else '')+f'>{e(t[k])}</a>' for k in ['products','manufacturing','research','quality','contact'])
+    items=''.join(f'<a href="{path(k,lang)}"'+(' aria-current="page"' if k==key or (k=='blog' and key in ARTICLES) else '')+f'>{e(t[k])}</a>' for k in ['products','manufacturing','research','quality','blog','contact'])
     langs=''.join(f'<a href="{path(key,l)}" lang="{l}" hreflang="{l}"'+(' aria-current="true"' if l==lang else '')+f'>{l.upper()}</a>' for l in ['en','pl'])
     return f'''<a class="skip-link" href="#content">{t['skip']}</a><header class="site-header"><div class="wrap header-row">{logo(lang)}<nav class="primary-nav" id="primary-nav" aria-label="{e(t['menu'])}">{items}</nav><div class="lang" role="group" aria-label="{t['language']}">{langs}</div><button class="menu-toggle" aria-label="{t['menu']}" aria-controls="primary-nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>{link('contact',lang,t['discuss'],'btn primary header-cta')}</div></header>'''
 def footer(lang):
     t=LABELS[lang]
     product_links=''.join(link(k,lang,PRODUCTS[k][lang]['name']) for k in PRODUCTS)
-    company_links=''.join(link(k,lang) for k in ['manufacturing','research','quality','contact','privacy'])
+    company_links=''.join(link(k,lang) for k in ['manufacturing','research','quality','blog','contact','privacy'])
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{logo(lang)}<p>{e(t['footer'])}</p><p><a href="mailto:{e(CONFIG['email'])}">{e(CONFIG['email'])}</a></p></div><div><p class="footer-label">{t['product_nav']}</p><nav class="footer-links" aria-label="{t['product_nav']}">{product_links}</nav></div><div><p class="footer-label">{t['company']}</p><nav class="footer-links" aria-label="{t['company']}">{company_links}</nav></div></div><div class="legal"><span>© 2026 {e(CONFIG['company'])} · KRS {e(CONFIG['krs'])} · NIP {e(CONFIG['nip'])}</span><a href="{e(CONFIG['linkedin'])}" rel="noopener">LinkedIn</a></div></div></footer>'''
 def breadcrumb(key,lang):
     t=LABELS[lang]
     parts=[link('home',lang)]
     if key in PRODUCTS: parts.append(link('products',lang))
+    if key in ARTICLES: parts.append(link('blog',lang))
     label=PRODUCTS[key][lang]['name'] if key in PRODUCTS else t[key]
     parts.append(f'<span aria-current="page">{e(label)}</span>')
     return '<div class="wrap"><nav class="breadcrumb" aria-label="'+('Ścieżka strony' if lang=='pl' else 'Breadcrumb')+'">'+''.join(f'<span>{x}</span>' for x in parts)+'</nav></div>'
@@ -138,7 +147,48 @@ def home(lang):
 <section class="section alt" id="what"><div class="wrap"><div class="section-head"><div><p class="eyebrow">{'Our approach' if lang=='en' else 'Nasze podejście'}</p><h2>{e(h['service_head'])}</h2></div><p class="intro lede">{e(h['service_intro'])}</p></div><div class="service-grid">{service_cards}</div></div></section>
 <section class="section" id="innov"><div class="wrap split"><div class="brand-panel"><p class="eyebrow">{'Formulation & development' if lang=='en' else 'Receptura i rozwój'}</p><p class="large">R&amp;D</p><p>{e(t['nda'])}</p></div><div class="copy"><p class="eyebrow">{t['research']}</p><h2>{e(h['rnd_head'])}</h2><p class="lede">{e(h['rnd_intro'])}</p><div class="actions">{button('research',lang,SERVICE_LINKS[lang]['research'],False)}</div></div></div></section>
 <section class="section alt" id="trust"><div class="wrap split"><div class="copy"><p class="eyebrow">{'Poland · European Union' if lang=='en' else 'Polska · Unia Europejska'}</p><h2>{e(h['quality_head'])}</h2><p class="lede">{e(h['quality_intro'])}</p><div class="actions">{button('manufacturing',lang,t['manufacturing'],False)}{link('quality',lang,t['quality'],'text-link')}</div></div><div class="brand-panel"><p class="eyebrow">ADEX BEAUTY &amp; CARE</p><p class="large">{'Made in Poland.' if lang=='en' else 'Produkcja w Polsce.'}</p><p>{e(SERVICE['manufacturing'][lang]['panel_text'])}</p></div></div></section>
-<section class="section" id="process"><div class="wrap"><p class="eyebrow">{'How we work' if lang=='en' else 'Jak pracujemy'}</p><h2>{e(h['process_head'])}</h2><ol class="process-list">{steps}</ol></div></section>{callout(lang)}'''
+<section class="section" id="process"><div class="wrap"><p class="eyebrow">{'How we work' if lang=='en' else 'Jak pracujemy'}</p><h2>{e(h['process_head'])}</h2><ol class="process-list">{steps}</ol></div></section>{home_blog(lang)}{callout(lang)}'''
+
+def article_minutes(key,lang):
+    d=ARTICLES[key][lang]
+    text=' '.join([d['intro']]+[text for section in d['sections'] for text in section.get('paragraphs',[])+section.get('items',[])])
+    return max(1,(len(text.split())+219)//220)
+
+def article_date(value,lang):
+    d=date.fromisoformat(value)
+    months='stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia'.split() if lang=='pl' else 'January February March April May June July August September October November December'.split()
+    return f'{d.day} {months[d.month-1]} {d.year}'
+
+def article_cards(lang,heading='h3'):
+    result=[]
+    for key,article in ARTICLES.items():
+        d=article[lang]
+        reading=f'{article_minutes(key,lang)} min '+('czytania' if lang=='pl' else 'read')
+        result.append(f'''<article class="blog-card"><p class="eyebrow">{e(d['category'])}</p><{heading}>{link(key,lang,d['title'])}</{heading}><p class="blog-excerpt">{e(d['description'])}</p><p class="article-meta"><time datetime="{article['published']}">{article_date(article['published'],lang)}</time><span>{reading}</span></p></article>''')
+    return '<div class="blog-grid">'+''.join(result)+'</div>'
+
+def home_blog(lang):
+    heading='Before your next product launch.' if lang=='en' else 'Przed premierą Twojego produktu.'
+    return f'''<section class="section alt" id="knowledge"><div class="wrap"><div class="section-head"><div><p class="eyebrow">{'Knowledge for beauty brands' if lang=='en' else 'Wiedza dla marek kosmetycznych'}</p><h2>{heading}</h2></div>{link('blog',lang,'Explore the blog' if lang=='en' else 'Przejdź do bloga','text-link')}</div>{article_cards(lang)}</div></section>'''
+
+def blog(lang):
+    heading='Plan your next cosmetic product.' if lang=='en' else 'Zaplanuj kolejny produkt kosmetyczny.'
+    intro='Practical guides for beauty brands: choosing a manufacturing partner, preparing a brief and starting a private label or OEM project.' if lang=='en' else 'Praktyczne poradniki dla marek kosmetycznych: wybór producenta, przygotowanie briefu i rozpoczęcie projektu private label lub OEM.'
+    return f'''<section class="page-hero"><div class="wrap"><p class="eyebrow">Blog</p><h1>{heading}</h1><p class="lede">{intro}</p></div></section><section class="section blog-list"><div class="wrap">{article_cards(lang,'h2')}</div></section>{callout(lang)}'''
+
+def article(key,lang):
+    a=ARTICLES[key];d=a[lang];pl=lang=='pl'
+    toc=''.join(f'<a href="#{e(s["id"])}">{e(s["heading"])}</a>' for s in d['sections'])
+    sections=[]
+    for section in d['sections']:
+        paragraphs=''.join('<p>'+e(text)+'</p>' for text in section.get('paragraphs',[]))
+        items='<ul>'+''.join('<li>'+e(text)+'</li>' for text in section['items'])+'</ul>' if section.get('items') else ''
+        links='<div class="article-links">'+''.join(link(target,lang,label,'text-link') for target,label in section.get('links',[]))+'</div>' if section.get('links') else ''
+        references='<p class="article-sources">'+('Źródła: ' if pl else 'Sources: ')+ ' · '.join(f'<a href="{e(url)}">{e(label)}</a>' for label,url in section['references'])+'</p>' if section.get('references') else ''
+        sections.append(f'<section id="{e(section["id"])}"><h2>{e(section["heading"])}</h2>{paragraphs}{items}{links}{references}</section>')
+    next_key=d['next_article'];next_title=ARTICLES[next_key][lang]['title']
+    reading=f'{article_minutes(key,lang)} min '+('czytania' if pl else 'read')
+    return f'''<article class="editorial"><header class="page-hero article-header"><div class="wrap"><p class="eyebrow">{e(d['category'])}</p><h1>{e(d['title'])}</h1><p class="lede">{e(d['intro'])}</p><p class="article-meta"><span>ADEX Beauty &amp; Care</span><time datetime="{a['published']}">{article_date(a['published'],lang)}</time><span>{reading}</span></p></div></header><div class="reading-wrap"><details class="article-toc"><summary>{'W tym poradniku' if pl else 'In this guide'}</summary><nav aria-label="{'Spis treści artykułu' if pl else 'Article contents'}">{toc}</nav></details><div class="article-body">{''.join(sections)}</div><aside class="article-next"><p class="eyebrow">{e(d['next_label'])}</p><h2>{link(next_key,lang,next_title)}</h2><p>{link('blog',lang,'Wszystkie artykuły' if pl else 'All articles','text-link')}</p></aside></div></article>{callout(lang)}'''
 def catalogue(lang):
     t=LABELS[lang];h=HOME[lang]
     title='Private label cosmetics for your brand.' if lang=='en' else 'Kosmetyki pod Twoją marką.'
@@ -180,18 +230,27 @@ def structured(key,lang,title):
     organization={'@type':'Organization','@id':BASE+'/#organization','name':CONFIG['company'],'url':BASE+'/','logo':BASE+'/assets/apple-touch-icon.png','email':CONFIG['email'],'address':address,'sameAs':[CONFIG['linkedin']]}
     page={'@type':'WebPage','@id':BASE+path(key,lang)+'#webpage','url':BASE+path(key,lang),'name':title,'inLanguage':lang,'about':{'@id':BASE+'/#organization'}}
     graph=[organization,page]
+    if key=='blog':
+        page['@type']='CollectionPage'
+        page['mainEntity']={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':BASE+path(k,lang),'name':a[lang]['title']} for i,(k,a) in enumerate(ARTICLES.items())]}
+    if key in ARTICLES:
+        a=ARTICLES[key];d=a[lang]
+        page['mainEntity']={'@id':BASE+path(key,lang)+'#article'}
+        graph.append({'@type':'BlogPosting','@id':BASE+path(key,lang)+'#article','url':BASE+path(key,lang),'headline':d['title'],'description':d['description'],'inLanguage':lang,'datePublished':a['published'],'dateModified':a['modified'],'author':{'@id':organization['@id']},'publisher':{'@id':organization['@id']},'mainEntityOfPage':{'@id':page['@id']},'articleSection':d['category']})
     if key!='home':
-        keys=['home']+(['products'] if key in PRODUCTS else [])+[key]
+        keys=['home']+(['products'] if key in PRODUCTS else ['blog'] if key in ARTICLES else [])+[key]
         graph.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':PRODUCTS[k][lang]['name'] if k in PRODUCTS else LABELS[lang][k],'item':BASE+path(k,lang)} for i,k in enumerate(keys)]})
     return json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c')
 def document(key,lang,title,description,content):
     url=BASE+path(key,lang);t=LABELS[lang]
     robots='index,follow' if CONFIG['indexable'] and key!='privacy' else 'noindex,follow'
     alternate=''.join(f'<link rel="alternate" hreflang="{l}" href="{BASE+path(key,l)}">' for l in ['en','pl'])+f'<link rel="alternate" hreflang="x-default" href="{BASE+path(key,"en")}">'
-    mobile=link('contact',lang,t['discuss'],'btn primary mobile-contact',hidden=True) if key!='contact' else ''
+    mobile=link('contact',lang,t['discuss'],'btn primary mobile-contact',hidden=True) if key not in ['contact','blog'] and key not in ARTICLES else ''
     preload='<link rel="preload" as="image" href="/assets/hero-poster.webp">' if key=='home' else ''
+    og_type='article' if key in ARTICLES else 'website'
+    article_meta=f'<meta property="article:published_time" content="{ARTICLES[key]["published"]}"><meta property="article:modified_time" content="{ARTICLES[key]["modified"]}">' if key in ARTICLES else ''
     return f'''<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{url}">{alternate}<meta property="og:type" content="website"><meta property="og:site_name" content="Adex Beauty &amp; Care"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="{'pl_PL' if lang=='pl' else 'en_GB'}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b1e2c"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="stylesheet" href="/assets/site.css?v={ASSET_VERSION}"><noscript><style>.primary-nav{{display:flex!important}}.menu-toggle{{display:none!important}}.form-fields{{display:none}}</style></noscript>{preload}<script type="application/ld+json">{structured(key,lang,title)}</script><script type="module" src="/assets/site.js?v={ASSET_VERSION}"></script></head><body{' class="contact-page"' if key=='contact' else ''}>{nav(key,lang)}<main id="content">{breadcrumb(key,lang) if key!='home' else ''}{content}</main>{footer(lang)}{mobile}</body></html>'''
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{url}">{alternate}<meta property="og:type" content="{og_type}">{article_meta}<meta property="og:site_name" content="Adex Beauty &amp; Care"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="{'pl_PL' if lang=='pl' else 'en_GB'}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b1e2c"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="stylesheet" href="/assets/site.css?v={ASSET_VERSION}"><noscript><style>.primary-nav{{display:flex!important}}.menu-toggle{{display:none!important}}.form-fields{{display:none}}</style></noscript>{preload}<script type="application/ld+json">{structured(key,lang,title)}</script><script type="module" src="/assets/site.js?v={ASSET_VERSION}"></script></head><body{' class="contact-page"' if key=='contact' else ''}>{nav(key,lang)}<main id="content">{breadcrumb(key,lang) if key!='home' else ''}{content}</main>{footer(lang)}{mobile}</body></html>'''
 def write(key,lang,html):
     route=path(key,lang).lstrip('/')
     target=SITE/(route+'index.html' if route.endswith('/') or not route else route)
@@ -212,6 +271,12 @@ for lang in ['en','pl']:
         elif key=='contact':
             title='Discuss your cosmetics manufacturing project | Adex' if lang=='en' else 'Kontakt w sprawie produkcji kosmetyków | Adex'
             description=HOME[lang]['contact_intro'];content=contact(lang)
+        elif key=='blog':
+            title='Private label cosmetics blog for beauty brands | Adex' if lang=='en' else 'Blog o produkcji kosmetyków dla marek | Adex'
+            description='Practical guides to choosing a European cosmetics manufacturer and preparing your private label or OEM product brief.' if lang=='en' else 'Poradniki dla marek: wybór europejskiego producenta kosmetyków i przygotowanie briefu produktu private label lub OEM.'
+            content=blog(lang)
+        elif key in ARTICLES:
+            d=ARTICLES[key][lang];title=d['title']+' | Adex';description=d['description'];content=article(key,lang)
         else:
             title=LABELS[lang]['privacy']+' | Adex Beauty & Care';description=LABELS[lang]['privacy'];content=privacy(lang)
         write(key,lang,document(key,lang,title,description,content))

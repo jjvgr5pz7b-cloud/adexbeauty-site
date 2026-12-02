@@ -1,4 +1,4 @@
-import {enquiryMailto,enquiryText,categoryLanguageHref} from './contact.mjs?v=86b5f341d823';
+import {enquiryMailto,enquiryText,categoryLanguageHref} from './contact.mjs?v=36077217d797';
 const header=document.querySelector('.site-header');
 const menu=document.querySelector('.menu-toggle');
 const floatingContact=document.querySelector('.mobile-contact');
