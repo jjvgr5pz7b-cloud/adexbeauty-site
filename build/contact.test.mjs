@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {enquiryMailto,enquiryText} from './contact.mjs';
+import {enquiryMailto,enquiryText,categoryLanguageHref} from './contact.mjs';
 
 test('Polish project text and newlines survive the e-mail handoff without creating extra mail headers',()=>{
   const fields={name:'Anna Żółć',company:'Marka A&B',email:'anna@example.com',category:'Maski w płachcie',message:'Pomysł: pielęgnacja\nDruga linia & ?subject=inny'};
@@ -19,4 +19,20 @@ test('e-mail draft includes the selected product and sender contact details',()=
   assert.match(body,/Category: Sheet masks/);
   assert.match(body,/E-mail: buyer@example.com/);
   assert.match(body,/Project: A new range/);
+});
+
+test('switching EN/PL preserves the selected product category in both directions',()=>{
+  const allowed=['','sheet','eye','foot','hand','body','other'];
+  const polish=categoryLanguageHref('/pl/kontakt/','foot',allowed,'https://adexabc.com/contact/?category=foot');
+  assert.equal(polish,'/pl/kontakt/?category=foot');
+  assert.equal(categoryLanguageHref('/contact/','foot',allowed,'https://adexabc.com'+polish),'/contact/?category=foot');
+  assert.equal(categoryLanguageHref('/pl/kontakt/','eye',allowed,'https://adexabc.com/contact/'),'/pl/kontakt/?category=eye');
+});
+
+test('language links omit invalid categories and personal enquiry parameters',()=>{
+  const allowed=['','sheet','eye','foot','hand','body','other'];
+  const source='https://adexabc.com/contact/?email=private%40example.com&message=confidential';
+  assert.equal(categoryLanguageHref('/pl/kontakt/?email=private%40example.com','foot',allowed,source),'/pl/kontakt/?category=foot');
+  assert.equal(categoryLanguageHref('/pl/kontakt/?category=foot','unknown',allowed,source),'/pl/kontakt/');
+  assert.equal(categoryLanguageHref('/pl/kontakt/?category=foot','',allowed,source),'/pl/kontakt/');
 });

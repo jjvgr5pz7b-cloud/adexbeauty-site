@@ -62,7 +62,11 @@ for file,page in pages.items():
         assert reciprocal==alternates,(file,'non-reciprocal language links')
     assert page.structured,(file,'structured data')
     for form in [a for tag,a in page.tags if tag=='form']:
-        if not CONFIG.get('form_endpoint'):assert form.get('action')=='mailto:'+CONFIG['email'],(file,'contact fallback')
+        assert not form.get('action','').startswith('mailto:'),(file,'native mailto form action')
+        if not CONFIG.get('form_endpoint'):
+            assert form.get('action','').startswith('/') and form.get('method')=='post',(file,'same-origin fallback')
+            assert any(tag=='fieldset' and a.get('class')=='form-fields' and 'disabled' in a for tag,a in page.tags),(file,'inactive native form before handlers')
+            assert any(tag=='button' and a.get('id')=='prepare-enquiry' and a.get('type')=='button' for tag,a in page.tags),(file,'draft button must not submit natively')
 
 tree=ET.parse(SITE/'sitemap.xml')
 urls=[node.text for node in tree.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
