@@ -1,23 +1,40 @@
-# adexbeauty.com — nowa strona (statyczna)
+# Adex Beauty & Care - adexabc.com
 
-Strona firmowa Adex Beauty & Care: HTML/CSS/JS bez frameworka, dwie wersje językowe (EN `/`, PL `/pl/`), hostowana na GitHub Pages.
+Statyczna, dwujęzyczna witryna HTML/CSS/JS. Istniejący GitHub Pages publikuje folder `site/` po zmianie gałęzi `main`.
 
-## Struktura
-- `site/` — gotowa strona (to jest publikowane). `index.html` (EN), `pl/index.html` (PL), `privacy.html`, `pl/prywatnosc.html`, `assets/`, `robots.txt`, `sitemap.xml`, `404.html`, `CNAME`.
-- `build/` — źródła: `prod.py` (buduje `site/` z prototypu `abc-website-prototype.html`), `site.config.json` (dane firmy, e-mail, endpoint formularza, domena), `gen/` (grafiki).
-- `.github/workflows/pages.yml` — automatyczne wdrożenie po każdym pushu na `main`. Jeśli `site/assets/hero.mp4` nie jest w repo, workflow pobiera film z CDN.
+## Budowanie i sprawdzanie
 
-## Jak zmienić treść
-1. Edytuj `build/abc-website-prototype.html` (tekst EN w elemencie, PL w atrybucie `data-pl`) lub `build/site.config.json`.
-2. `cd build && python3 prod.py` (wymaga Pillow: `pip install pillow`).
-3. Commit + push na `main` → strona aktualizuje się w ~1 min.
+Wymagany jest Python 3, bez dodatkowych pakietów:
 
-Drobne poprawki można też robić bezpośrednio w `site/*.html` — wtedy nie uruchamiaj `prod.py`, bo nadpisze zmiany.
+```sh
+python3 build/generate.py
+python3 build/check_site.py
+node --test build/contact.test.mjs
+python3 -m http.server 8765 --bind 127.0.0.1 --directory site
+```
 
-## Konfiguracja (build/site.config.json)
-- `form_endpoint` — adres usługi formularza (Formspree: `https://formspree.io/f/xxxxxxxx`). Dopóki jest `FORM_ENDPOINT`, formularz pokazuje prośbę o kontakt mailowy.
-- `email`, `phone`, `phone_tel`, `address_html`, `krs`, `nip`, `social`.
-- `base_url` + `cname` — domena, na której strona jest publikowana (dziś `new.adexbeauty.com`). Przy przełączeniu na `adexbeauty.com` zmień oba i przebuduj.
+Treści i szablony: `build/generate.py`. Wspólne style i skrypty: `build/site.css`, `build/site.js`, `build/contact.mjs`. Zmieniaj źródła i ponownie generuj `site/`; nie edytuj wygenerowanych stron osobno. Font Plus Jakarta Sans jest dostarczany lokalnie wraz z licencją OFL w `site/assets/fonts/`.
 
-## Domena
-GitHub Pages → Settings → Pages → Custom domain = wartość z `CNAME`. W DNS (home.pl): rekord `CNAME new → <konto>.github.io`. HTTPS włącza się automatycznie po weryfikacji.
+## Uzgodniony zakres
+
+- Zachowana domena robocza `adexabc.com`, stylistyka granatowa i istniejące logo.
+- Osobne strony produktów, produkcji, R&D, jakości i kontaktu w EN i PL.
+- Bez case studies i szczegółów zleceń klientów objętych NDA.
+- MOQ, terminy i parametry produkcji ustalane indywidualnie, bez liczników i publicznych tabel.
+- Certyfikaty zostaną uzupełnione po audycie; rzeczywiste zdjęcia zakładu zostaną dostarczone później. Obecne ilustracje produktów są opisane jako inspiracje. Nie pokazujemy niepotwierdzonych odznak certyfikacji.
+
+## Kontakt
+
+W `build/site.config.json` nie ma jeszcze adresu usługi wysyłki formularza. W tej konfiguracji przycisk **Prepare e-mail / Przygotuj e-mail** otwiera szkic w programie pocztowym użytkownika. Wiadomość wysyła użytkownik. Można także skopiować treść lub użyć bezpośredniego linku do `kontakt@adexbeauty.com`. Strona nie zgłasza fikcyjnego powodzenia wysyłki i nie przechowuje zapytań.
+
+Jeśli właściciel poda działający adres usługi formularza, ustaw `form_endpoint` na ten adres HTTPS, uzupełnij politykę prywatności o faktycznego dostawcę i jego warunki przetwarzania danych, a następnie przebuduj i sprawdź doręczenie. Nie zapisuj kluczy API ani haseł w tym pliku. Załączniki są dodawane w programie pocztowym, po ustaleniu zasad poufności.
+
+## Indeksowanie i przyszłe wdrożenie
+
+`base_url` to obecnie `https://adexabc.com`, a `indexable` ma wartość `false`. Strony robocze mają `noindex,follow`; robots.txt pozwala na odczyt tych dyrektyw. Przełącznik języka prowadzi do odpowiednika aktualnej podstrony. Każda strona ma własne canonical, hreflang, metadane i dane Organization/WebPage.
+
+Przy przyszłym, oddzielnie zleconym wdrożeniu na **adexbeauty.com** należy ustawić właściwy `base_url`, zmienić `indexable` na `true`, przebudować stronę i skonfigurować docelowy hosting/DNS oraz wymagane przekierowania. Aktualne zmiany nie dotyczą adexbeauty.com i nie zmieniają jej DNS. Nie dodano identyfikatorów analityki ani weryfikacji Search Console, których właściciel jeszcze nie przekazał.
+
+## Publikacja
+
+Wygenerowany folder `site/` jest jedynym artefaktem publikowanym przez `.github/workflows/pages.yml`. `site/CNAME` pozostaje `adexabc.com`. Workflow wdraża zmiany z `main`; wynik uruchomienia należy sprawdzić przed uznaniem publikacji za zakończoną.

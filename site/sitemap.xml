@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-<url><loc>https://adexabc.com/</loc><xhtml:link rel="alternate" hreflang="en" href="https://adexabc.com/"/><xhtml:link rel="alternate" hreflang="pl" href="https://adexabc.com/pl/"/></url>
-<url><loc>https://adexabc.com/pl/</loc><xhtml:link rel="alternate" hreflang="en" href="https://adexabc.com/"/><xhtml:link rel="alternate" hreflang="pl" href="https://adexabc.com/pl/"/></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://adexabc.com/</loc></url>
+  <url><loc>https://adexabc.com/pl/</loc></url>
+  <url><loc>https://adexabc.com/products/</loc></url>
+  <url><loc>https://adexabc.com/pl/produkty/</loc></url>
+  <url><loc>https://adexabc.com/products/sheet-masks/</loc></url>
+  <url><loc>https://adexabc.com/pl/produkty/maski-w-plachcie/</loc></url>
+  <url><loc>https://adexabc.com/products/hydrogel-eye-patches/</loc></url>
+  <url><loc>https://adexabc.com/pl/produkty/hydrozelowe-platki-pod-oczy/</loc></url>
+  <url><loc>https://adexabc.com/products/foot-masks/</loc></url>
+  <url><loc>https://adexabc.com/pl/produkty/maski-do-stop/</loc></url>
+  <url><loc>https://adexabc.com/products/hand-masks/</loc></url>
+  <url><loc>https://adexabc.com/pl/produkty/maski-do-dloni/</loc></url>
+  <url><loc>https://adexabc.com/products/body-care/</loc></url>
+  <url><loc>https://adexabc.com/pl/produkty/pielegnacja-ciala/</loc></url>
+  <url><loc>https://adexabc.com/manufacturing/</loc></url>
+  <url><loc>https://adexabc.com/pl/produkcja/</loc></url>
+  <url><loc>https://adexabc.com/research-development/</loc></url>
+  <url><loc>https://adexabc.com/pl/badania-i-rozwoj/</loc></url>
+  <url><loc>https://adexabc.com/quality-compliance/</loc></url>
+  <url><loc>https://adexabc.com/pl/jakosc-i-dokumentacja/</loc></url>
+  <url><loc>https://adexabc.com/contact/</loc></url>
+  <url><loc>https://adexabc.com/pl/kontakt/</loc></url>
 </urlset>

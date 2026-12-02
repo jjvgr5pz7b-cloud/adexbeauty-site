@@ -1,0 +1,73 @@
+"""Verify the bilingual website's actual navigation and staging/content constraints."""
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse, unquote
+import xml.etree.ElementTree as ET
+
+ROOT=Path(__file__).resolve().parents[1]
+SITE=ROOT/'site'
+CONFIG=json.loads((ROOT/'build/site.config.json').read_text())
+BASE=CONFIG['base_url'].rstrip('/')
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tags=[];self.ids=set();self.h1=0;self.structured=[];self.ld=False;self.ldtext=''
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs);self.tags.append((tag,a))
+        if a.get('id'): self.ids.add(a['id'])
+        if tag=='h1':self.h1+=1
+        if tag=='script' and a.get('type')=='application/ld+json':self.ld=True;self.ldtext=''
+    def handle_data(self,data):
+        if self.ld:self.ldtext+=data
+    def handle_endtag(self,tag):
+        if tag=='script' and self.ld:self.structured.append(json.loads(self.ldtext));self.ld=False
+
+pages={}
+for file in SITE.rglob('*.html'):
+    page=Page();page.feed(file.read_text());pages[file]=page
+    assert page.h1==1,(file,'H1 count',page.h1)
+    robots=[a.get('content') for tag,a in page.tags if tag=='meta' and a.get('name')=='robots']
+    if not CONFIG['indexable']:assert robots==['noindex,follow'],(file,'staging indexing')
+    text=file.read_text()
+    for forbidden in ['FORM_ENDPOINT','data-count=','UKCA','5 000','5000','case-studies/','fonts.googleapis.com','ISO 9001']:
+        assert forbidden not in text,(file,'unapproved content',forbidden)
+
+def resolve(route):
+    result=SITE/unquote(route).lstrip('/')
+    return result/'index.html' if result.is_dir() else result
+
+for file,page in pages.items():
+    for tag,a in page.tags:
+        for attr in (['href'] if tag in ['a','link'] else ['src'] if tag in ['img','script'] else []):
+            value=a.get(attr,'');url=urlparse(value)
+            if not value or url.scheme in ['mailto','tel','data']:continue
+            if url.netloc and url.netloc!=urlparse(BASE).netloc:continue
+            dest=resolve(url.path) if url.path.startswith('/') else (file.parent/url.path if url.path else file)
+            if dest.is_dir():dest=dest/'index.html'
+            assert dest.exists(),(file,'missing target',value)
+            if url.fragment and dest.suffix=='.html':assert unquote(url.fragment) in pages[dest].ids,(file,'missing anchor',value)
+        if tag=='img':assert 'alt' in a and a.get('width') and a.get('height'),(file,'image attributes')
+    if file.name=='404.html':continue
+    canonical=[a['href'] for tag,a in page.tags if tag=='link' and a.get('rel')=='canonical']
+    rel=file.relative_to(SITE).as_posix()
+    route='/'+(rel[:-10] if rel.endswith('index.html') else rel)
+    assert canonical==[BASE+route],(file,'canonical',canonical,route)
+    alternates={a['hreflang']:a['href'] for tag,a in page.tags if tag=='link' and a.get('rel')=='alternate'}
+    assert set(alternates)=={'en','pl','x-default'},(file,'languages')
+    for language,target in alternates.items():
+        other=pages[resolve(urlparse(target).path)]
+        reciprocal={a['hreflang']:a['href'] for tag,a in other.tags if tag=='link' and a.get('rel')=='alternate'}
+        assert reciprocal==alternates,(file,'non-reciprocal language links')
+    assert page.structured,(file,'structured data')
+    for form in [a for tag,a in page.tags if tag=='form']:
+        if not CONFIG.get('form_endpoint'):assert form.get('action')=='mailto:'+CONFIG['email'],(file,'contact fallback')
+
+tree=ET.parse(SITE/'sitemap.xml')
+urls=[node.text for node in tree.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+assert len(urls)==22
+assert all(resolve(urlparse(url).path) in pages for url in urls)
+assert 'Disallow: /' not in (SITE/'robots.txt').read_text()
+assert (SITE/'CNAME').read_text().strip()=='adexabc.com'
+print(f'PASS: {len(pages)} HTML pages, all internal links and anchors, reciprocal languages, metadata, staging indexing and content constraints.')
