@@ -1,4 +1,6 @@
 {
   "base_url": "https://www.adexbeauty.com",
-  "indexable": true
+  "indexable": true,
+  "form_endpoint": "https://www.adexbeauty.com/api/enquiry.php",
+  "form_security": "session"
 }

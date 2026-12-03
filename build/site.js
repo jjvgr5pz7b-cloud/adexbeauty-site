@@ -43,6 +43,15 @@ if(form){
   const say=text=>{status.hidden=false;status.textContent=text;};
   const fields=()=>{const result=Object.fromEntries(new FormData(form));result.category=category.selectedOptions[0]?.textContent||'';return result;};
   const submit=form.querySelector('#prepare-enquiry');
+  let tokenRequest;
+  const loadToken=()=>{
+    if(form.dataset.security!=='session')return Promise.resolve('');
+    if(!tokenRequest)tokenRequest=fetch(form.dataset.endpoint,{headers:{Accept:'application/json'},credentials:'same-origin',cache:'no-store'})
+      .then(async response=>{const data=await response.json();if(!response.ok||!data.ok||!data.token)throw new Error('token');return data.token;})
+      .catch(error=>{tokenRequest=undefined;throw error;});
+    return tokenRequest;
+  };
+  form.addEventListener('focusin',()=>{if(form.dataset.endpoint)loadToken().catch(()=>{});},{once:true});
   copy.addEventListener('click',async()=>{
     if(!form.reportValidity())return;
     try{await navigator.clipboard.writeText(enquiryText(fields(),lang));say(pl?'Treść została skopiowana. Wklej ją do wiadomości do kontakt@adexbeauty.com.':'Message copied. Paste it into an e-mail to kontakt@adexbeauty.com.');}
@@ -60,12 +69,18 @@ if(form){
     submit.disabled=true;
     say(pl?'Wysyłanie wiadomości…':'Sending your enquiry…');
     try{
-      const response=await fetch(endpoint,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
-      if(!response.ok)throw new Error('delivery');
-      say(pl?'Zapytanie zostało wysłane. Dziękujemy za kontakt.':'Your enquiry has been sent. Thank you for getting in touch.');
+      const payload=new FormData(form);
+      if(form.dataset.security==='session')payload.set('csrf',await loadToken());
+      const response=await fetch(endpoint,{method:'POST',body:payload,headers:{Accept:'application/json'},credentials:'same-origin'});
+      const result=await response.json();
+      if(!response.ok||result.ok!==true){
+        if(result.error==='token')tokenRequest=undefined;
+        const error=new Error('delivery');error.status=response.status;throw error;
+      }
+      say((pl?'Zapytanie zostało wysłane. Dziękujemy za kontakt.':'Your enquiry has been sent. Thank you for getting in touch.')+(result.reference?` ${pl?'Numer zapytania':'Reference'}: ${result.reference}.`:''));
       form.reset();
       syncLanguageLinks();
-    }catch{say(pl?'Nie udało się wysłać zapytania. Napisz bezpośrednio na kontakt@adexbeauty.com lub skopiuj treść wiadomości.':'The enquiry could not be sent. E-mail kontakt@adexbeauty.com directly or copy your message.');}
+    }catch(error){say(error.status===429?(pl?'Wysłano zbyt wiele zapytań. Spróbuj później lub napisz na kontakt@adexbeauty.com.':'Too many enquiries. Please try later or e-mail kontakt@adexbeauty.com.'):(pl?'Nie udało się wysłać zapytania. Spróbuj ponownie albo napisz na kontakt@adexbeauty.com. Treść możesz skopiować.':'The enquiry could not be sent. Try again or e-mail kontakt@adexbeauty.com directly. You can copy your message.'));}
     finally{submit.disabled=false;}
   };
   form.addEventListener('submit',prepareEnquiry);

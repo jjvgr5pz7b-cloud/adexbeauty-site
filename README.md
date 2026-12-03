@@ -1,4 +1,6 @@
-# Adex Beauty & Care - adexabc.com
+# Adex Beauty & Care
+
+Produkcja działa na cyber_Folks pod `https://www.adexbeauty.com`. `adexabc.com` pozostaje oddzielną wersją roboczą z `noindex`. Poniższe instrukcje przygotowania opisują także historyczny etap przed przeniesieniem; bieżący stan wdrożenia jest zapisany w raporcie projektu.
 
 Statyczna, dwujęzyczna witryna HTML/CSS/JS. Istniejący GitHub Pages publikuje folder `site/` po zmianie gałęzi `main`.
 
@@ -46,7 +48,22 @@ Obecna strona używa nieruchomego `/assets/hero-poster.webp` (6 602 B). W przebu
 - MOQ, terminy i parametry produkcji ustalane indywidualnie, bez liczników i publicznych tabel.
 - Certyfikaty zostaną uzupełnione po audycie; rzeczywiste zdjęcia zakładu zostaną dostarczone później. Obecne ilustracje produktów są opisane jako inspiracje. Nie pokazujemy niepotwierdzonych odznak certyfikacji.
 
-## Kontakt
+## Kontakt na produkcji
+
+Profil `build/site.production.json` uruchamia `/api/enquiry.php` przez lokalny mechanizm wysyłki PHP na cyber_Folks. Odbiorca i adres nadawcy są na stałe ustawione na `kontakt@adexbeauty.com`; odpowiedź trafia do zweryfikowanego składniowo adresu wpisanego przez klienta. Skrypt nie potrzebuje haseł skrzynek i nie zmienia ustawień poczty. Przyjęcie przez serwer pocztowy wymaga jeszcze osobnego potwierdzenia doręczenia podczas wdrożenia.
+
+Formularz ma token sesji, kontrolę pochodzenia żądania, walidację po stronie serwera, pole antyspamowe oraz limity 5 wiadomości na IP i 50 łącznie w ciągu godziny. Ponowienie tego samego zapytania w sesji zwraca poprzedni numer bez ponownej wysyłki. Treść pozostaje wyłącznie w wiadomości, a techniczny plik limitów z zahaszowanymi adresami IP jest przechowywany poza katalogiem publicznym. Po błędzie formularz zachowuje treść i umożliwia jej skopiowanie. Polityka EN/PL opisuje hosting i niezbędny plik cookie sesji.
+
+Weryfikacja bez prawdziwej wysyłki:
+
+```sh
+php -l build/enquiry.php
+python3 build/test_enquiry.py
+```
+
+Test uruchamia lokalny PHP z atrapą transportu poczty i sprawdza poprawne wiadomości, błędy transportu, wstrzykiwanie nagłówków, sesję, limity i ponowienia. Backend jest kopiowany tylko do wydania produkcyjnego.
+
+## Kontakt na wersji roboczej
 
 W `build/site.config.json` nie ma jeszcze adresu usługi wysyłki formularza. W tej konfiguracji przycisk **Prepare e-mail / Przygotuj e-mail** otwiera szkic w programie pocztowym użytkownika. Wiadomość wysyła użytkownik. Można także skopiować treść lub użyć bezpośredniego linku do `kontakt@adexbeauty.com`. Strona nie zgłasza fikcyjnego powodzenia wysyłki i nie przechowuje zapytań.
 
