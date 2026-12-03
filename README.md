@@ -43,6 +43,8 @@ Obecna strona używa nieruchomego `/assets/hero-poster.webp` (6 602 B). W przebu
 ## Uzgodniony zakres
 
 - Zachowana domena robocza `adexabc.com`, stylistyka granatowa i istniejące logo.
+
+Oficjalne logo z plików właściciela znajduje się w `build/brand/`. Od 3 grudnia 2026 produkcja używa białego pełnego znaku w nagłówku i stopce oraz zgodnych ikon przeglądarki. Generator kopiuje gotowe krzywe SVG z zachowaniem proporcji; wcześniejszy uproszczony rysunek został zastąpiony.
 - Osobne strony produktów, produkcji, R&D, jakości i kontaktu w EN i PL.
 - Bez case studies i szczegółów zleceń klientów objętych NDA.
 - MOQ, terminy i parametry produkcji ustalane indywidualnie, bez liczników i publicznych tabel.

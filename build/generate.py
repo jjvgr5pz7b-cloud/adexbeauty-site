@@ -20,8 +20,13 @@ if PROFILE == 'production':
     if CONFIG.get('form_security') == 'session':
         (SITE/'api').mkdir(exist_ok=True)
         shutil.copy2(ROOT/'build/enquiry.php', SITE/'api/enquiry.php')
+# Production artwork is exported from the supplied vector logo, not redrawn.
+(SITE/'assets').mkdir(parents=True, exist_ok=True)
+shutil.copy2(ROOT/'build/brand/adex-logo-white.svg', SITE/'assets/adex-logo-white.svg')
+shutil.copy2(ROOT/'build/brand/apple-touch-icon.png', SITE/'assets/apple-touch-icon.png')
+shutil.copy2(ROOT/'build/brand/favicon.svg', SITE/'favicon.svg')
 BASE = CONFIG['base_url'].rstrip('/')
-asset_inputs = ['site.css', 'site.js', 'contact.mjs', 'analytics.mjs']
+asset_inputs = ['site.css', 'site.js', 'contact.mjs', 'analytics.mjs', 'brand/adex-logo-white.svg', 'brand/favicon.svg', 'brand/apple-touch-icon.png']
 if PROFILE == 'production':
     # Refresh cached module responses when production hosting headers change.
     asset_inputs.append('production.htaccess')
@@ -104,14 +109,13 @@ SERVICE_LINKS = {
     'pl': {'research': 'Poznaj rozwój receptur', 'manufacturing': 'Poznaj produkcję', 'quality': 'Poznaj jakość i dokumentację'},
 }
 
-LOGO = '''<svg viewBox="0 0 150 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 46 L34 10 L54 46"/><path d="M62 10 h20 a9 9 0 0 1 0 18 h-20 M62 28 h22 a9 9 0 0 1 0 18 h-22 M62 10 v36"/><path d="M138 16 a20 20 0 1 0 0 24"/></g><path d="M2 34 C14 20 30 22 46 30 C30 30 16 34 2 34Z" fill="currentColor"/><path d="M2 34 C18 28 32 26 50 26" fill="none" stroke="#0b1e2c" stroke-width="1.2"/></svg>'''
 def e(value): return escape(str(value), quote=True)
 def path(key,lang): return ROUTES[key][lang=='pl']
 def link(key,lang,label=None,cls='',query='',hidden=False):
     return f'<a href="{path(key,lang)}{e(query)}"'+(' hidden' if hidden else '')+(f' class="{cls}"' if cls else '')+f'>{e(label or LABELS[lang][key])}</a>'
 def button(key,lang,label=None,primary=True,query=''):
     return link(key,lang,label,'btn primary' if primary else 'btn',query)
-def logo(lang): return f'<a class="logo" href="{path("home",lang)}" aria-label="Adex Beauty &amp; Care">{LOGO}<span class="brand-name">ADEX BEAUTY &amp; CARE</span></a>'
+def logo(lang): return f'<a class="logo" href="{path("home",lang)}" aria-label="Adex Beauty &amp; Care"><img src="/assets/adex-logo-white.svg?v={ASSET_VERSION}" width="285" height="148" alt="" aria-hidden="true"></a>'
 def nav(key,lang):
     t=LABELS[lang]
     items=''.join(f'<a href="{path(k,lang)}"'+(' aria-current="page"' if k==key or (k=='blog' and key in ARTICLES) else '')+f'>{e(t[k])}</a>' for k in ['products','manufacturing','research','quality','blog','contact'])
@@ -277,7 +281,7 @@ def document(key,lang,title,description,content):
     analytics_meta=f'<meta name="adex-ga4" content="{e(CONFIG["ga4_measurement_id"])}">' if CONFIG.get('ga4_measurement_id') and PROFILE=='production' else ''
     article_meta=f'<meta property="article:published_time" content="{ARTICLES[key]["published"]}"><meta property="article:modified_time" content="{ARTICLES[key]["modified"]}">' if key in ARTICLES else ''
     return f'''<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{url}">{alternate}<meta property="og:type" content="{og_type}">{article_meta}<meta property="og:site_name" content="Adex Beauty &amp; Care"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="{'pl_PL' if lang=='pl' else 'en_GB'}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b1e2c"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="stylesheet" href="/assets/site.css?v={ASSET_VERSION}"><noscript><style>.primary-nav{{display:flex!important}}.menu-toggle{{display:none!important}}.form-fields{{display:none}}</style></noscript>{preload}{analytics_meta}<script type="application/ld+json">{structured(key,lang,title)}</script><script type="module" src="/assets/site.js?v={ASSET_VERSION}"></script></head><body{' class="contact-page"' if key=='contact' else ''}>{nav(key,lang)}<main id="content">{breadcrumb(key,lang) if key!='home' else ''}{content}</main>{footer(lang)}{mobile}</body></html>'''
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{url}">{alternate}<meta property="og:type" content="{og_type}">{article_meta}<meta property="og:site_name" content="Adex Beauty &amp; Care"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="{'pl_PL' if lang=='pl' else 'en_GB'}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b1e2c"><link rel="icon" href="/favicon.svg?v={ASSET_VERSION}" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v={ASSET_VERSION}"><link rel="stylesheet" href="/assets/site.css?v={ASSET_VERSION}"><noscript><style>.primary-nav{{display:flex!important}}.menu-toggle{{display:none!important}}.form-fields{{display:none}}</style></noscript>{preload}{analytics_meta}<script type="application/ld+json">{structured(key,lang,title)}</script><script type="module" src="/assets/site.js?v={ASSET_VERSION}"></script></head><body{' class="contact-page"' if key=='contact' else ''}>{nav(key,lang)}<main id="content">{breadcrumb(key,lang) if key!='home' else ''}{content}</main>{footer(lang)}{mobile}</body></html>'''
 def write(key,lang,html):
     route=path(key,lang).lstrip('/')
     target=SITE/(route+'index.html' if route.endswith('/') or not route else route)
