@@ -18,7 +18,11 @@ if PROFILE == 'production':
     shutil.copy2(ROOT/'site/favicon.svg', SITE/'favicon.svg')
     shutil.copy2(ROOT/'build/production.htaccess', SITE/'.htaccess')
 BASE = CONFIG['base_url'].rstrip('/')
-ASSET_VERSION = hashlib.sha256(b''.join((ROOT/'build'/name).read_bytes() for name in ['site.css','site.js','contact.mjs'])).hexdigest()[:12]
+asset_inputs = ['site.css', 'site.js', 'contact.mjs']
+if PROFILE == 'production':
+    # Refresh cached module responses when production hosting headers change.
+    asset_inputs.append('production.htaccess')
+ASSET_VERSION = hashlib.sha256(b''.join((ROOT/'build'/name).read_bytes() for name in asset_inputs)).hexdigest()[:12]
 ENDPOINT = CONFIG.get('form_endpoint') or ''
 if ENDPOINT and (urlparse(ENDPOINT).scheme != 'https' or not urlparse(ENDPOINT).netloc):
     raise ValueError('The form endpoint must be an HTTPS URL.')
