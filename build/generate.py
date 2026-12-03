@@ -1,16 +1,22 @@
 """Build the existing bilingual GitHub Pages site using Python's standard library."""
 import json
 import hashlib
+import shutil
 from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import urlparse
 from xml.sax.saxutils import escape as xml_escape
 from blog_content import ARTICLES
+from settings import load_settings
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = ROOT / 'site'
-CONFIG = json.loads((ROOT / 'build/site.config.json').read_text())
+CONFIG, SITE, PROFILE = load_settings()
+SITE.mkdir(parents=True, exist_ok=True)
+if PROFILE == 'production':
+    shutil.copytree(ROOT/'site/assets', SITE/'assets', dirs_exist_ok=True, ignore=shutil.ignore_patterns('hero.mp4'))
+    shutil.copy2(ROOT/'site/favicon.svg', SITE/'favicon.svg')
+    shutil.copy2(ROOT/'build/production.htaccess', SITE/'.htaccess')
 BASE = CONFIG['base_url'].rstrip('/')
 ASSET_VERSION = hashlib.sha256(b''.join((ROOT/'build'/name).read_bytes() for name in ['site.css','site.js','contact.mjs'])).hexdigest()[:12]
 ENDPOINT = CONFIG.get('form_endpoint') or ''
@@ -142,12 +148,12 @@ def home(lang):
     benefits=''.join(f'<div class="benefit"><b>{e(a)}</b><span>{e(b)}</span></div>' for a,b in h['benefits'])
     service_cards=''.join(f'<article class="card"><div class="service-mark" aria-hidden="true">{mark}</div><h3>{e(t[k])}</h3><p>{e(SERVICE[k][lang]["intro"])}</p>{link(k,lang,SERVICE_LINKS[lang][k],"text-link")}</article>' for k,mark in [('research','R&D'),('manufacturing','EU'),('quality','QC')])
     steps=''.join(f'<li><h3>{e(title)}</h3><p>{e(text)}</p></li>' for title,text in h['process'])
-    return f'''<section class="hero" id="top"><img class="hero-photo" src="/assets/hero-poster.webp" alt="" width="560" height="315" fetchpriority="high"><div class="wrap"><p class="eyebrow">{e(h['eyebrow'])}</p><h1>{h['heading']}</h1><p class="lede">{e(h['intro'])}</p><div class="actions">{button('contact',lang)}{button('products',lang,t['explore'],False)}</div><div class="benefits">{benefits}</div></div></section>
-<section class="section" id="products"><div class="wrap"><div class="section-head"><div><p class="eyebrow">{t['products']}</p><h2>{e(h['product_head'])}</h2></div><p class="intro lede">{e(h['product_intro'])}</p></div>{product_cards(lang)}</div></section>
-<section class="section alt" id="what"><div class="wrap"><div class="section-head"><div><p class="eyebrow">{'Our approach' if lang=='en' else 'Nasze podejście'}</p><h2>{e(h['service_head'])}</h2></div><p class="intro lede">{e(h['service_intro'])}</p></div><div class="service-grid">{service_cards}</div></div></section>
+    return f'''<section class="hero" id="top"><span class="legacy-anchor" id="1" aria-hidden="true"></span><img class="hero-photo" src="/assets/hero-poster.webp" alt="" width="560" height="315" fetchpriority="high"><div class="wrap"><p class="eyebrow">{e(h['eyebrow'])}</p><h1>{h['heading']}</h1><p class="lede">{e(h['intro'])}</p><div class="actions">{button('contact',lang)}{button('products',lang,t['explore'],False)}</div><div class="benefits">{benefits}</div></div></section>
+<section class="section" id="products"><span class="legacy-anchor" id="offer" aria-hidden="true"></span><div class="wrap"><div class="section-head"><div><p class="eyebrow">{t['products']}</p><h2>{e(h['product_head'])}</h2></div><p class="intro lede">{e(h['product_intro'])}</p></div>{product_cards(lang)}</div></section>
+<section class="section alt" id="what"><span class="legacy-anchor" id="why" aria-hidden="true"></span><div class="wrap"><div class="section-head"><div><p class="eyebrow">{'Our approach' if lang=='en' else 'Nasze podejście'}</p><h2>{e(h['service_head'])}</h2></div><p class="intro lede">{e(h['service_intro'])}</p></div><div class="service-grid">{service_cards}</div></div></section>
 <section class="section" id="innov"><div class="wrap split"><div class="brand-panel"><p class="eyebrow">{'Formulation & development' if lang=='en' else 'Receptura i rozwój'}</p><p class="large">R&amp;D</p><p>{e(t['nda'])}</p></div><div class="copy"><p class="eyebrow">{t['research']}</p><h2>{e(h['rnd_head'])}</h2><p class="lede">{e(h['rnd_intro'])}</p><div class="actions">{button('research',lang,SERVICE_LINKS[lang]['research'],False)}</div></div></div></section>
-<section class="section alt" id="trust"><div class="wrap split"><div class="copy"><p class="eyebrow">{'Poland · European Union' if lang=='en' else 'Polska · Unia Europejska'}</p><h2>{e(h['quality_head'])}</h2><p class="lede">{e(h['quality_intro'])}</p><div class="actions">{button('manufacturing',lang,t['manufacturing'],False)}{link('quality',lang,t['quality'],'text-link')}</div></div><div class="brand-panel"><p class="eyebrow">ADEX BEAUTY &amp; CARE</p><p class="large">{'Made in Poland.' if lang=='en' else 'Produkcja w Polsce.'}</p><p>{e(SERVICE['manufacturing'][lang]['panel_text'])}</p></div></div></section>
-<section class="section" id="process"><div class="wrap"><p class="eyebrow">{'How we work' if lang=='en' else 'Jak pracujemy'}</p><h2>{e(h['process_head'])}</h2><ol class="process-list">{steps}</ol></div></section>{home_blog(lang)}{callout(lang)}'''
+<section class="section alt" id="trust"><span class="legacy-anchor" id="about" aria-hidden="true"></span><span class="legacy-anchor" id="projects" aria-hidden="true"></span><div class="wrap split"><div class="copy"><p class="eyebrow">{'Poland · European Union' if lang=='en' else 'Polska · Unia Europejska'}</p><h2>{e(h['quality_head'])}</h2><p class="lede">{e(h['quality_intro'])}</p><div class="actions">{button('manufacturing',lang,t['manufacturing'],False)}{link('quality',lang,t['quality'],'text-link')}</div></div><div class="brand-panel"><p class="eyebrow">ADEX BEAUTY &amp; CARE</p><p class="large">{'Made in Poland.' if lang=='en' else 'Produkcja w Polsce.'}</p><p>{e(SERVICE['manufacturing'][lang]['panel_text'])}</p></div></div></section>
+<section class="section" id="process"><span class="legacy-anchor" id="works" aria-hidden="true"></span><div class="wrap"><p class="eyebrow">{'How we work' if lang=='en' else 'Jak pracujemy'}</p><h2>{e(h['process_head'])}</h2><ol class="process-list">{steps}</ol></div></section>{home_blog(lang)}{callout(lang)}'''
 
 def article_minutes(key,lang):
     d=ARTICLES[key][lang]
@@ -285,7 +291,8 @@ for filename in ['site.css','site.js','contact.mjs']:
     source=(ROOT/'build'/filename).read_text()
     if filename=='site.js':source=source.replace("from './contact.mjs'",f"from './contact.mjs?v={ASSET_VERSION}'")
     (SITE/'assets'/filename).write_text(source,encoding='utf-8')
-(SITE/'CNAME').write_text(urlparse(BASE).netloc+'\n')
+if PROFILE == 'staging':
+    (SITE/'CNAME').write_text(urlparse(BASE).netloc+'\n')
 (SITE/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n')
 urls=[BASE+path(key,lang) for key in ROUTES if key!='privacy' for lang in ['en','pl']]
 (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{xml_escape(u)}</loc></url>\n' for u in urls)+'</urlset>\n')

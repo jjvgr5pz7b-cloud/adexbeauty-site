@@ -1,0 +1,29 @@
+# Prepared release only. Install in the adexbeauty.com document root at cutover.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+RewriteRule ^\.well-known/acme-challenge/ - [L]
+
+# Collapse direct index.html aliases and host/protocol changes into one redirect.
+RewriteCond %{THE_REQUEST} \s/+[^\s?]*index\.html[?\s] [NC]
+RewriteRule ^(.*?/)?index\.html$ https://www.adexbeauty.com/$1 [R=301,L,NE]
+
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^www\.adexbeauty\.com$ [NC]
+RewriteRule ^ https://www.adexbeauty.com%{REQUEST_URI} [R=301,L,NE]
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    <FilesMatch "\.(html|xml|txt)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+    <FilesMatch "\.(css|js|mjs|svg|webp|png|jpg|woff2)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+</IfModule>

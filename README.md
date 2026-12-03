@@ -15,6 +15,21 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory site
 
 Treści i szablony: `build/generate.py`. Wspólne style i skrypty: `build/site.css`, `build/site.js`, `build/contact.mjs`. Zmieniaj źródła i ponownie generuj `site/`; nie edytuj wygenerowanych stron osobno. Font Plus Jakarta Sans jest dostarczany lokalnie wraz z licencją OFL w `site/assets/fonts/`.
 
+## Przygotowanie cyber_Folks bez przełączenia domeny
+
+Domyślne polecenia nadal dotyczą wyłącznie `adexabc.com`. Oddzielny profil produkcyjny używa `build/site.production.json` i zapisuje wynik w ignorowanym katalogu `dist/production`:
+
+```sh
+python3 build/generate.py --profile production
+python3 build/check_site.py --profile production
+```
+
+Opcja `--output /pełna/ścieżka` pozwala przygotować osobne wydanie. Profil produkcyjny nie może nadpisać katalogu `site/`, nie zawiera GitHub CNAME ani nieużywanego filmu. Adres kanoniczny produkcji to `https://www.adexbeauty.com`. Gotowe pliki mają zgodę na indeksowanie oferty i bloga; polityki prywatności i strona 404 pozostają poza indeksem.
+
+`build/production.htaccess` jest kopiowany tylko do wydania produkcyjnego. Zawiera przekierowanie na HTTPS i www, normalizację bezpośrednich adresów index.html, poprawną stronę błędu 404 oraz wyjątek dla walidacji ACME. Stare odnośniki do sekcji strony głównej są zachowane jako kotwice. Te reguły nie działają na publicznej domenie do czasu osobnego uruchomienia wydania.
+
+Pakiet przed przełączeniem należy przechowywać poza `public_html`. Nie wypakowywać do aktywnego katalogu ani nie zmieniać rekordów A/CNAME/MX/NS podczas samych przygotowań. Wystawienie i sprawdzenie ważnego certyfikatu dla domeny głównej i www jest warunkiem uruchomienia. Gdy standardowa walidacja HTTP trafia do starego hostingu, należy uzgodnić walidację DNS lub osobny plan wystawienia certyfikatu, bez wyłączania sprawdzania TLS.
+
 ## Blog
 
 Blog znajduje się pod `/blog/` i `/pl/blog/`. Treści, ścieżki oraz daty artykułów są w `build/blog_content.py`. Każdy temat ma wersję EN i PL, opis, sekcje z unikalnymi identyfikatorami, opcjonalne listy, linki do oferty i źródła. Nowy artykuł wymaga obu wersji językowych; generator dodaje strony, hreflang, okruszki, sitemapę i dane BlogPosting. Autorstwo jest przypisane organizacji ADEX, bez fikcyjnej osoby lub deklaracji weryfikacji eksperckiej. Daty należy aktualizować przy publikacji lub faktycznej zmianie treści.
