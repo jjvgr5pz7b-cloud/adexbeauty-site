@@ -1,4 +1,7 @@
 import {enquiryMailto,enquiryText,categoryLanguageHref} from './contact.mjs';
+import {initAnalytics} from './analytics.mjs';
+let analytics;
+try{analytics=initAnalytics();}catch{/* Analytics must never interrupt the enquiry form. */}
 const header=document.querySelector('.site-header');
 const menu=document.querySelector('.menu-toggle');
 const floatingContact=document.querySelector('.mobile-contact');
@@ -77,6 +80,7 @@ if(form){
         if(result.error==='token')tokenRequest=undefined;
         const error=new Error('delivery');error.status=response.status;throw error;
       }
+      try{analytics?.trackEnquiry(result,{lang,category:category.value});}catch{}
       say((pl?'Zapytanie zostało wysłane. Dziękujemy za kontakt.':'Your enquiry has been sent. Thank you for getting in touch.')+(result.reference?` ${pl?'Numer zapytania':'Reference'}: ${result.reference}.`:''));
       form.reset();
       syncLanguageLinks();

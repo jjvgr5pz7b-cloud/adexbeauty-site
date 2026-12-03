@@ -21,7 +21,7 @@ if PROFILE == 'production':
         (SITE/'api').mkdir(exist_ok=True)
         shutil.copy2(ROOT/'build/enquiry.php', SITE/'api/enquiry.php')
 BASE = CONFIG['base_url'].rstrip('/')
-asset_inputs = ['site.css', 'site.js', 'contact.mjs']
+asset_inputs = ['site.css', 'site.js', 'contact.mjs', 'analytics.mjs']
 if PROFILE == 'production':
     # Refresh cached module responses when production hosting headers change.
     asset_inputs.append('production.htaccess')
@@ -238,7 +238,18 @@ def privacy(lang):
         blocks[2]=('Kontakt przez stronę' if pl else 'Contact through the website', 'Po naciśnięciu „Wyślij zapytanie” dane formularza są przesyłane do ADEX przez hosting cyber_Folks i pocztę elektroniczną na adres '+CONFIG['email']+'. Formularz nie zapisuje treści zapytania w osobnej bazie danych. Używa niezbędnego pliku cookie sesji do zabezpieczenia wysyłki oraz technicznych danych ograniczających spam. Nie używamy plików cookie reklamowych ani analitycznych. Fonty są dostarczane z tej samej witryny.' if pl else 'When you select “Send enquiry”, your form data is sent to ADEX through cyber_Folks hosting and e-mail to '+CONFIG['email']+'. The form does not store your enquiry in a separate database. It uses an essential session cookie to secure submissions and technical data to limit spam. We do not use advertising or analytics cookies. Fonts are served from this website.')
     elif ENDPOINT:
         blocks[2]=('Kontakt przez stronę' if pl else 'Contact through the website', 'Zapytanie jest przesyłane do skonfigurowanej usługi obsługi formularza i do zespołu ADEX. W sprawie informacji o dostawcy napisz na '+CONFIG['email']+'.' if pl else 'The enquiry is sent through the configured form-delivery service to the ADEX team. Contact '+CONFIG['email']+' for information about the provider.')
-    return '<section class="section"><div class="wrap prose"><h1>'+t['privacy']+'</h1>'+''.join(f'<h2>{e(a)}</h2><p>{e(b)}</p>' for a,b in blocks)+'<p class="form-note">'+(('Aktualizacja: 3 grudnia 2026' if pl else 'Updated: 3 December 2026') if ENDPOINT else ('Aktualizacja: 2 grudnia 2026' if pl else 'Updated: 2 December 2026'))+'</p></div></section>'
+    if CONFIG.get('ga4_measurement_id') and PROFILE=='production':
+        blocks[2]=(blocks[2][0],blocks[2][1].replace('Nie używamy plików cookie reklamowych ani analitycznych.','Nie używamy plików cookie reklamowych.').replace('We do not use advertising or analytics cookies.','We do not use advertising cookies.'))
+        analytics_pl='Po Twojej zgodzie korzystamy z Google Analytics 4 (Google Ireland Limited), aby analizować odwiedziny, źródła ruchu, strony i skutecznie wysłane zapytania. Nie wysyłamy do Google imienia, adresu e-mail, firmy ani treści formularza. Wysłanie zapytania oznacza potwierdzony odbiór przez serwer, a nie zawarcie umowy. Przed zgodą i po odmowie tag Google nie jest wczytywany. Pliki analityczne _ga i _ga_* mogą działać do 180 dni, a wybór zgody przechowujemy lokalnie do 180 dni. Możesz odmówić lub wycofać zgodę przez „Ustawienia plików cookie” w stopce. Odmowa nie blokuje formularza. Google przetwarza dane zgodnie z zasadami Analytics, w tym z wykorzystaniem infrastruktury poza Europejskim Obszarem Gospodarczym. Informacje o Google i przetwarzaniu danych: https://policies.google.com/technologies/partner-sites oraz https://business.safety.google/adsprocessorterms/.'
+        analytics_en='With your consent, we use Google Analytics 4 (Google Ireland Limited) to analyse visits, traffic sources, pages and successfully sent enquiries. We do not send your name, e-mail address, company or form message to Google. A sent enquiry event means the server confirmed receipt, not that a contract was concluded. The Google tag does not load before consent or after rejection. Analytics cookies _ga and _ga_* may last up to 180 days, and your consent choice is stored locally for up to 180 days. You can decline or withdraw consent using “Cookie settings” in the footer. Declining does not block the contact form. Google processes data under its Analytics terms, including infrastructure outside the European Economic Area. Information about Google and data processing: https://policies.google.com/technologies/partner-sites and https://business.safety.google/adsprocessorterms/.'
+        blocks.insert(3,('Analityka i pliki cookie' if pl else 'Analytics and cookies',analytics_pl if pl else analytics_en))
+    def policy_text(value):
+        text=e(value)
+        references=[('https://policies.google.com/technologies/partner-sites','Informacje o Google' if pl else 'How Google uses information'),('https://business.safety.google/adsprocessorterms/','Zasady przetwarzania danych Google' if pl else 'Google data processing terms')]
+        for url,label in references:
+            text=text.replace(url,f'<a href="{url}" rel="noopener">{label}</a>')
+        return text
+    return '<section class="section"><div class="wrap prose"><h1>'+t['privacy']+'</h1>'+''.join(f'<h2>{e(a)}</h2><p>{policy_text(b)}</p>' for a,b in blocks)+'<p class="form-note">'+(('Aktualizacja: 3 grudnia 2026' if pl else 'Updated: 3 December 2026') if ENDPOINT else ('Aktualizacja: 2 grudnia 2026' if pl else 'Updated: 2 December 2026'))+'</p></div></section>'
 
 def structured(key,lang,title):
     address={'@type':'PostalAddress','streetAddress':CONFIG['street'],'addressLocality':CONFIG['locality'],'postalCode':CONFIG['postal_code'],'addressCountry':'PL'}
@@ -263,9 +274,10 @@ def document(key,lang,title,description,content):
     mobile=link('contact',lang,t['discuss'],'btn primary mobile-contact',hidden=True) if key not in ['contact','blog'] and key not in ARTICLES else ''
     preload='<link rel="preload" as="image" href="/assets/hero-poster.webp">' if key=='home' else ''
     og_type='article' if key in ARTICLES else 'website'
+    analytics_meta=f'<meta name="adex-ga4" content="{e(CONFIG["ga4_measurement_id"])}">' if CONFIG.get('ga4_measurement_id') and PROFILE=='production' else ''
     article_meta=f'<meta property="article:published_time" content="{ARTICLES[key]["published"]}"><meta property="article:modified_time" content="{ARTICLES[key]["modified"]}">' if key in ARTICLES else ''
     return f'''<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{url}">{alternate}<meta property="og:type" content="{og_type}">{article_meta}<meta property="og:site_name" content="Adex Beauty &amp; Care"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="{'pl_PL' if lang=='pl' else 'en_GB'}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b1e2c"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="stylesheet" href="/assets/site.css?v={ASSET_VERSION}"><noscript><style>.primary-nav{{display:flex!important}}.menu-toggle{{display:none!important}}.form-fields{{display:none}}</style></noscript>{preload}<script type="application/ld+json">{structured(key,lang,title)}</script><script type="module" src="/assets/site.js?v={ASSET_VERSION}"></script></head><body{' class="contact-page"' if key=='contact' else ''}>{nav(key,lang)}<main id="content">{breadcrumb(key,lang) if key!='home' else ''}{content}</main>{footer(lang)}{mobile}</body></html>'''
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{url}">{alternate}<meta property="og:type" content="{og_type}">{article_meta}<meta property="og:site_name" content="Adex Beauty &amp; Care"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="{'pl_PL' if lang=='pl' else 'en_GB'}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b1e2c"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="stylesheet" href="/assets/site.css?v={ASSET_VERSION}"><noscript><style>.primary-nav{{display:flex!important}}.menu-toggle{{display:none!important}}.form-fields{{display:none}}</style></noscript>{preload}{analytics_meta}<script type="application/ld+json">{structured(key,lang,title)}</script><script type="module" src="/assets/site.js?v={ASSET_VERSION}"></script></head><body{' class="contact-page"' if key=='contact' else ''}>{nav(key,lang)}<main id="content">{breadcrumb(key,lang) if key!='home' else ''}{content}</main>{footer(lang)}{mobile}</body></html>'''
 def write(key,lang,html):
     route=path(key,lang).lstrip('/')
     target=SITE/(route+'index.html' if route.endswith('/') or not route else route)
@@ -296,9 +308,11 @@ for lang in ['en','pl']:
             title=LABELS[lang]['privacy']+' | Adex Beauty & Care';description=LABELS[lang]['privacy'];content=privacy(lang)
         write(key,lang,document(key,lang,title,description,content))
 
-for filename in ['site.css','site.js','contact.mjs']:
+for filename in ['site.css','site.js','contact.mjs','analytics.mjs']:
     source=(ROOT/'build'/filename).read_text()
-    if filename=='site.js':source=source.replace("from './contact.mjs'",f"from './contact.mjs?v={ASSET_VERSION}'")
+    if filename=='site.js':
+        for module in ['contact.mjs','analytics.mjs']:
+            source=source.replace(f"from './{module}'",f"from './{module}?v={ASSET_VERSION}'")
     (SITE/'assets'/filename).write_text(source,encoding='utf-8')
 if PROFILE == 'staging':
     (SITE/'CNAME').write_text(urlparse(BASE).netloc+'\n')

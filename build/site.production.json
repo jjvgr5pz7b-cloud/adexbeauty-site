@@ -2,5 +2,6 @@
   "base_url": "https://www.adexbeauty.com",
   "indexable": true,
   "form_endpoint": "https://www.adexbeauty.com/api/enquiry.php",
-  "form_security": "session"
+  "form_security": "session",
+  "ga4_measurement_id": "G-7RZF3MT6RP"
 }

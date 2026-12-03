@@ -78,3 +78,16 @@ Przy przyszłym, oddzielnie zleconym wdrożeniu na **adexbeauty.com** należy us
 ## Publikacja
 
 Wygenerowany folder `site/` jest jedynym artefaktem publikowanym przez `.github/workflows/pages.yml`. `site/CNAME` pozostaje `adexabc.com`. Workflow wdraża zmiany z `main`; wynik uruchomienia należy sprawdzić przed uznaniem publikacji za zakończoną.
+
+
+## Pomiar GA4 dla produkcji
+
+Konfiguracja `build/site.production.json` wskazuje usługę GA4 `566973920` i identyfikator `G-7RZF3MT6RP`. Konto firmowe: `biuro@adexbeauty.com`. Kod jest aktywny wyłącznie dla `adexbeauty.com` i `www.adexbeauty.com`, po zgodzie na analitykę. Staging nie otrzymuje metadanych GA4.
+
+`build/analytics.mjs` wczytuje tag Google po zgodzie, filtruje URL i odsyłacz, a po wycofaniu zgody usuwa analityczne cookies i przeładowuje stronę bez tagu. Wybór zgody i cookies analityczne mają maksymalny okres 180 dni. Google Signals i funkcje reklamowe są wyłączone. Polityki prywatności EN/PL opisują pomiar i wycofanie zgody.
+
+Banner EN/PL ma krótką informację o cookies oraz trzy równorzędne przyciski: akceptacja, odrzucenie i ustawienia. Osobne okno ustawień pokazuje cookies niezbędne (zawsze aktywne) oraz statystyczne (opcjonalne, domyślnie wyłączone), z nazwą Google Analytics 4 i dostawcą. Wybór można zmienić w stopce. Pakiet `ADEX-cookie-preferences-2026-12-03.zip` opublikowano na cyber_Folks i porównano wszystkie 35 plików wydania przez HTTPS.
+
+`generate_lead` wywołujemy dopiero po poprawnej odpowiedzi serwera z `ok=true` i prawidłowym numerem zapytania. Ten numer służy wyłącznie do lokalnego ograniczenia duplikatów w danej sesji i nie trafia do GA4. Nie przekazujemy pól kontaktowych ani treści formularza. Zdarzenie zawiera `form_id`, `site_language` i kategorię z zamkniętej listy. Zdarzenie jest oznaczone jako kluczowe w GA4, raz na zdarzenie, bez domyślnej wartości pieniężnej. Pomiar zaawansowany formularzy jest wyłączony.
+
+Weryfikacja logiki: `node --test build/analytics.test.mjs build/contact.test.mjs`. Pomiar wdrożono 3 grudnia 2026 i potwierdzono w GA4: jedna odsłona nowej strony oraz jedna konwersja po technicznym wysłaniu formularza. Google tag wysyła początkową odsłonę z konfiguracji; nie wysyłamy drugiego zdarzenia ręcznego. Stan wdrożenia i archiwum raportów są w `output/analytics-reports/measurement-setup.json` w katalogu projektu nadrzędnego. Końcowy pakiet ADEX-analytics-final-2026-12-03.zip wdrożono na cyber_Folks. Dane techniczne z dnia uruchomienia należy oddzielić od wyników handlowych.
