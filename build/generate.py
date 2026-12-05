@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from xml.sax.saxutils import escape as xml_escape
 from blog_content import ARTICLES
+from offer_content import PRODUCT_DETAILS, SERVICE_DETAILS, CATALOGUE
 from settings import load_settings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,8 +84,8 @@ PRODUCTS = {
 }
 SERVICE = {
  'manufacturing': {
-  'en': dict(title='Cosmetics contract manufacturing in Poland, EU', description='Cosmetics manufacturing, filling and packing in Poland. Discuss a new product or a production transfer with Adex Beauty & Care.', heading='Cosmetics manufacturing in Poland.', intro='A manufacturing partner for your own brand. We connect the development of your cosmetics with filling, packing and preparation of the finished product.', section='A production route built around your product.', paragraphs=['You may be launching a new product, developing a range or considering a transfer of an existing formula. We start with the product and your intended market, then agree the scope of work.', 'Our approach brings formulation, packaging and production into the same discussion. Practical production requirements are reviewed directly with you as the project takes shape.'], cards=[('Contract manufacturing','Discuss manufacturing an existing formula or developing a product together.'),('Filling and packing','Consider the product, its packaging and the finished presentation as one project.'),('Working together','Agree the responsibilities and next steps with the team before production begins.')], panel='Poland, EU', panel_text='Our plant is in Poland. Contact us to discuss your product and a visit to the facility.'),
-  'pl': dict(title='Produkcja kontraktowa kosmetyków w Polsce | ADEX', description='Produkcja, napełnianie i konfekcja kosmetyków w Polsce. Omów nowy produkt lub transfer produkcji z Adex Beauty & Care.', heading='Produkcja kosmetyków w Polsce.', intro='Partner produkcyjny dla Twojej marki. Łączymy rozwój kosmetyków z napełnianiem, konfekcją i przygotowaniem gotowego produktu.', section='Droga produkcji dobrana do produktu.', paragraphs=['Możesz wprowadzać nowy produkt, rozwijać linię lub rozważać przeniesienie istniejącej receptury. Zaczynamy od produktu i rynku docelowego, a następnie uzgadniamy zakres prac.', 'O recepturze, opakowaniu i produkcji rozmawiamy wspólnie. Praktyczne wymagania produkcyjne omawiamy bezpośrednio w miarę rozwoju projektu.'], cards=[('Produkcja kontraktowa','Omów produkcję według istniejącej receptury albo wspólny rozwój kosmetyku.'),('Napełnianie i konfekcja','Rozpatruj produkt, opakowanie i prezentację końcową w ramach jednego projektu.'),('Uzgodniona współpraca','Ustal z zespołem odpowiedzialności i kolejne kroki przed rozpoczęciem produkcji.')], panel='Polska, UE', panel_text='Nasz zakład znajduje się w Polsce. Skontaktuj się z nami, aby omówić produkt i wizytę w zakładzie.'),
+  'en': dict(title='Cosmetics contract manufacturing in Poland, EU | Adex', description='Cosmetics manufacturing, filling and packing in Poland. Discuss a new product or a production transfer with Adex Beauty & Care.', heading='Cosmetics contract manufacturing in Poland.', intro='A manufacturing partner for your own brand. We connect the development of your cosmetics with filling, packing and preparation of the finished product.', section='A production route built around your product.', paragraphs=['You may be launching a new product, developing a range or considering a transfer of an existing formula. We start with the product and your intended market, then agree the scope of work.', 'Our approach brings formulation, packaging and production into the same discussion. Practical production requirements are reviewed directly with you as the project takes shape.'], cards=[('Contract manufacturing','Discuss manufacturing an existing formula or developing a product together.'),('Filling and packing','Consider the product, its packaging and the finished presentation as one project.'),('Working together','Agree the responsibilities and next steps with the team before production begins.')], panel='Poland, EU', panel_text='Our plant is in Poland. Contact us to discuss your product and a visit to the facility.'),
+  'pl': dict(title='Produkcja kontraktowa kosmetyków w Polsce | ADEX', description='Produkcja, napełnianie i konfekcja kosmetyków w Polsce. Omów nowy produkt lub transfer produkcji z Adex Beauty & Care.', heading='Produkcja kontraktowa kosmetyków w Polsce.', intro='Partner produkcyjny dla Twojej marki. Łączymy rozwój kosmetyków z napełnianiem, konfekcją i przygotowaniem gotowego produktu.', section='Droga produkcji dobrana do produktu.', paragraphs=['Możesz wprowadzać nowy produkt, rozwijać linię lub rozważać przeniesienie istniejącej receptury. Zaczynamy od produktu i rynku docelowego, a następnie uzgadniamy zakres prac.', 'O recepturze, opakowaniu i produkcji rozmawiamy wspólnie. Praktyczne wymagania produkcyjne omawiamy bezpośrednio w miarę rozwoju projektu.'], cards=[('Produkcja kontraktowa','Omów produkcję według istniejącej receptury albo wspólny rozwój kosmetyku.'),('Napełnianie i konfekcja','Rozpatruj produkt, opakowanie i prezentację końcową w ramach jednego projektu.'),('Uzgodniona współpraca','Ustal z zespołem odpowiedzialności i kolejne kroki przed rozpoczęciem produkcji.')], panel='Polska, UE', panel_text='Nasz zakład znajduje się w Polsce. Skontaktuj się z nami, aby omówić produkt i wizytę w zakładzie.'),
  },
  'research': {
   'en': dict(title='Cosmetic formulation and product development | Adex', description='In-house cosmetic formulation and development in Poland. Discuss a new formula, a catalogue starting point or your existing product with Adex.', heading='From a product idea to a formula.', intro='Our in-house formulation team works on cosmetics with their application, packaging and intended market in mind.', section='Development starts with the right questions.', paragraphs=['Tell us what you want to launch and the role it should play in your brand. An idea, a product brief or your own formula can be the starting point for our discussion.', 'We consider the formula together with the application and packaging. The development route, sample review and relevant testing scope are agreed for the individual project.'], cards=[('A new formula','Explore a formulation direction built around your concept.'),('A catalogue starting point','Discuss an available formulation as a starting point for your product.'),('Your existing product','Bring an existing formula or product to discuss development or transfer.')], panel='R&D', panel_text='Formulation, application and packaging considered together. Detailed technical discussions can take place under an NDA.'),
@@ -142,18 +143,37 @@ def product_cards(lang,keys=None):
 def callout(lang,category=''):
     t=LABELS[lang];h=HOME[lang]
     return f'''<section class="section" id="contact"><div class="wrap"><div class="callout"><p class="eyebrow">{t['contact']}</p><h2>{e(h['contact_head'])}</h2><p class="lede">{e(h['contact_intro'])}</p><p class="intro">{e(t['individual'])}</p><div class="actions">{button('contact',lang,t['enquire'] if category else t['discuss'],query='?category='+category if category else '')}<a class="text-link" href="mailto:{e(CONFIG['email'])}">{e(CONFIG['email'])}</a></div></div></div></section>'''
-def faq(lang):
-    entries=[
+def faq(lang, entries=None):
+    if entries is None:
+        entries=[
       ('Do I need a finished formula?', 'No. Your brief, product idea or existing formula can be the starting point. We will discuss the appropriate development route.'),
       ('How are MOQ and timelines agreed?', LABELS['en']['individual']),
       ('Can we discuss the project confidentially?', LABELS['en']['nda']),
-    ] if lang=='en' else [
+        ] if lang=='en' else [
       ('Czy muszę mieć gotową recepturę?', 'Nie. Punktem wyjścia może być brief, pomysł na produkt albo istniejąca receptura. Wspólnie omówimy odpowiednią drogę rozwoju.'),
       ('Jak ustalamy MOQ i terminy?', LABELS['pl']['individual']),
       ('Czy możemy rozmawiać poufnie?', LABELS['pl']['nda']),
-    ]
+        ]
     title='Before we begin' if lang=='en' else 'Zanim zaczniemy'
     return '<section class="section alt"><div class="wrap"><h2>'+title+'</h2><div class="faq">'+''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in entries)+'</div></div></section>'
+
+def offer_sections(d,lang):
+    sections=''.join('<div class="copy"><h2>'+e(title)+'</h2>'+''.join('<p>'+e(p)+'</p>' for p in paragraphs)+'</div>' for title,paragraphs in d['sections'])
+    return '<section class="section"><div class="wrap split">'+sections+'</div></section>'
+
+def offer_links(d,lang):
+    title='Plan the next step' if lang=='en' else 'Zaplanuj kolejny krok'
+    links='<ul class="bullet-list">'+''.join('<li>'+link(key,lang,label)+'</li>' for key,label in d['links'])+'</ul>'
+    if 'brief' in d:
+        checklist='<div class="copy"><h2>'+e(d['brief_title'])+'</h2><ul class="bullet-list">'+''.join('<li>'+e(item)+'</li>' for item in d['brief'])+'</ul></div>'
+        return '<section class="section alt"><div class="wrap split">'+checklist+'<div class="copy"><h2>'+title+'</h2>'+links+'</div></div></section>'
+    return '<section class="section"><div class="wrap"><h2>'+title+'</h2>'+links+'</div></section>'
+
+def offer_faq(d,lang):
+    conditions=[('How are quantities and timelines agreed?',LABELS[lang]['individual']),('Can we discuss the project confidentially?',LABELS[lang]['nda'])] if lang=='en' else [('Jak ustalamy wielkość zamówienia i termin?',LABELS[lang]['individual']),('Czy możemy rozmawiać poufnie?',LABELS[lang]['nda'])]
+    entries=list(d['faq'])
+    entries.extend((q,a) for q,a in conditions if a not in [answer for _,answer in entries])
+    return faq(lang,entries)
 def home(lang):
     h=HOME[lang];t=LABELS[lang]
     benefits=''.join(f'<div class="benefit"><b>{e(a)}</b><span>{e(b)}</span></div>' for a,b in h['benefits'])
@@ -207,16 +227,19 @@ def article(key,lang):
     reading=f'{article_minutes(key,lang)} min '+('czytania' if pl else 'read')
     return f'''<article class="editorial"><header class="page-hero article-header"><div class="wrap"><p class="eyebrow">{e(d['category'])}</p><h1>{e(d['title'])}</h1><p class="lede">{e(d['intro'])}</p><p class="article-meta"><span>ADEX Beauty &amp; Care</span><time datetime="{a['published']}">{article_date(a['published'],lang)}</time><span>{reading}</span></p></div></header><div class="reading-wrap"><details class="article-toc"><summary>{'W tym poradniku' if pl else 'In this guide'}</summary><nav aria-label="{'Spis treści artykułu' if pl else 'Article contents'}">{toc}</nav></details><div class="article-body">{''.join(sections)}</div><aside class="article-next"><p class="eyebrow">{e(d['next_label'])}</p><h2>{link(next_key,lang,next_title)}</h2><p>{link('blog',lang,'Wszystkie artykuły' if pl else 'All articles','text-link')}</p></aside></div></article>{callout(lang)}'''
 def catalogue(lang):
-    t=LABELS[lang];h=HOME[lang]
-    title='Private label cosmetics for your brand.' if lang=='en' else 'Kosmetyki pod Twoją marką.'
-    return f'''<section class="page-hero"><div class="wrap"><p class="eyebrow">{t['product_label']}</p><h1>{title}</h1><p class="lede">{e(h['product_intro'])}</p><p class="intro">{e(t['individual'])}</p></div></section><section class="section"><div class="wrap"><h2 class="eyebrow">{t['product_nav']}</h2>{product_cards(lang)}</div></section>{callout(lang)}'''
+    t=LABELS[lang];h=HOME[lang];d=CATALOGUE[lang]
+    title=d['title']
+    return f'''<section class="page-hero"><div class="wrap"><p class="eyebrow">{t['product_label']}</p><h1>{e(title)}</h1><p class="lede">{e(h['product_intro'])}</p><p class="intro">{e(t['individual'])}</p></div></section><section class="section"><div class="wrap"><h2 class="eyebrow">{t['product_nav']}</h2>{product_cards(lang)}</div></section>{offer_sections(d,lang)}{offer_links(d,lang)}{callout(lang)}'''
 def product(key,lang):
-    t=LABELS[lang];d=PRODUCTS[key][lang]
+    t=LABELS[lang];d=PRODUCTS[key][lang];detail=PRODUCT_DETAILS[key][lang]
     return f'''<section class="page-hero with-photo"><div class="wrap"><div><p class="eyebrow">{t['product_label']}</p><h1>{e(d['title'])}</h1><p class="lede">{e(d['intro'])}</p><div class="actions">{button('contact',lang,t['enquire'],query='?category='+key)}</div></div><figure><img src="/assets/{PRODUCTS[key]['image']}" alt="" width="640" height="610" fetchpriority="high"><figcaption>{t['inspiration']}</figcaption></figure></div></section>
-<section class="section alt"><div class="wrap split"><div class="copy"><h2>{e(d['heading'])}</h2>{''.join('<p>'+e(x)+'</p>' for x in d['paragraphs'])}</div><div class="callout"><h3>{'Let’s discuss your product.' if lang=='en' else 'Porozmawiajmy o produkcie.'}</h3><p class="intro">{e(t['individual'])}</p><p class="intro">{e(t['nda'])}</p></div></div></section><section class="section"><div class="wrap"><h2 class="eyebrow">{'The starting points' if lang=='en' else 'Punkty wyjścia do rozmowy'}</h2>{cards(d['focus'],lang)}</div></section>{faq(lang)}<section class="section"><div class="wrap"><div class="section-head"><h2>{t['related']}</h2>{link('products',lang,t['products'],'text-link')}</div>{product_cards(lang,[k for k in PRODUCTS if k!=key][:3])}</div></section>{callout(lang,key)}'''
+<section class="section alt"><div class="wrap split"><div class="copy"><h2>{e(d['heading'])}</h2>{''.join('<p>'+e(x)+'</p>' for x in d['paragraphs'])}</div><div class="callout"><h3>{'Let’s discuss your product.' if lang=='en' else 'Porozmawiajmy o produkcie.'}</h3><p class="intro">{e(t['individual'])}</p><p class="intro">{e(t['nda'])}</p></div></div></section><section class="section"><div class="wrap"><h2 class="eyebrow">{'The starting points' if lang=='en' else 'Punkty wyjścia do rozmowy'}</h2>{cards(d['focus'],lang)}</div></section>{offer_sections(detail,lang)}{offer_links(detail,lang)}{offer_faq(detail,lang)}<section class="section"><div class="wrap"><div class="section-head"><h2>{t['related']}</h2>{link('products',lang,t['products'],'text-link')}</div>{product_cards(lang,[k for k in PRODUCTS if k!=key])}</div></section>{callout(lang,key)}'''
 def service(key,lang):
-    d=SERVICE[key][lang];t=LABELS[lang]
-    return f'''<section class="page-hero"><div class="wrap"><p class="eyebrow">{e(t[key])}</p><h1>{e(d['heading'])}</h1><p class="lede">{e(d['intro'])}</p><div class="actions">{button('contact',lang)}</div></div></section><section class="section alt"><div class="wrap split"><div class="copy"><h2>{e(d['section'])}</h2>{''.join('<p>'+e(x)+'</p>' for x in d['paragraphs'])}</div><div class="brand-panel"><p class="large">{e(d['panel'])}</p><p>{e(d['panel_text'])}</p></div></div></section><section class="section"><div class="wrap"><h2 class="eyebrow">{'Working with ADEX' if lang=='en' else 'Współpraca z ADEX'}</h2>{cards(d['cards'],lang)}</div></section><!-- Approved certificates and real facility photos can be added here when supplied. -->{callout(lang)}'''
+    d=SERVICE[key][lang];t=LABELS[lang];detail=SERVICE_DETAILS[key][lang]
+    steps=''
+    if detail.get('steps'):
+        steps='<section class="section alt"><div class="wrap"><h2>'+e(detail['steps_title'])+'</h2><ol class="process-list">'+''.join('<li><h3>'+e(title)+'</h3><p>'+e(text)+'</p></li>' for title,text in detail['steps'])+'</ol></div></section>'
+    return f'''<section class="page-hero"><div class="wrap"><p class="eyebrow">{e(t[key])}</p><h1>{e(d['heading'])}</h1><p class="lede">{e(d['intro'])}</p><div class="actions">{button('contact',lang)}</div></div></section><section class="section alt"><div class="wrap split"><div class="copy"><h2>{e(d['section'])}</h2>{''.join('<p>'+e(x)+'</p>' for x in d['paragraphs'])}</div><div class="brand-panel"><p class="large">{e(d['panel'])}</p><p>{e(d['panel_text'])}</p></div></div></section><section class="section"><div class="wrap"><h2 class="eyebrow">{'Working with ADEX' if lang=='en' else 'Współpraca z ADEX'}</h2>{cards(d['cards'],lang)}</div></section>{offer_sections(detail,lang)}{steps}{offer_faq(detail,lang)}{offer_links(detail,lang)}<!-- Approved certificates and real facility photos can be added here when supplied. -->{callout(lang)}'''
 
 def contact(lang):
     t=LABELS[lang];h=HOME[lang];pl=lang=='pl'
@@ -293,8 +316,8 @@ for lang in ['en','pl']:
         if key=='home':
             d=HOME[lang]; title=d['title'];description=d['description'];content=home(lang)
         elif key=='products':
-            title='Private label cosmetics: masks, patches & body care | Adex' if lang=='en' else 'Kosmetyki private label: maski, płatki i pielęgnacja | Adex'
-            description=HOME[lang]['product_intro'];content=catalogue(lang)
+            title=CATALOGUE[lang]['title']+' | Adex'
+            description=CATALOGUE[lang]['description'];content=catalogue(lang)
         elif key in PRODUCTS:
             d=PRODUCTS[key][lang];title=d['title']+' | Adex';description=d['description'];content=product(key,lang)
         elif key in SERVICE:

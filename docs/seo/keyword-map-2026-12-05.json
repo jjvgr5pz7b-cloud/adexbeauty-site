@@ -1,0 +1,450 @@
+{
+  "date": "2026-12-05",
+  "status": "research_and_content_prepared_publication_pending",
+  "data_source": "https://www.wordstream.com/keywords",
+  "notes": [
+    "Liczby to szacunki miesięcznych wyszukiwań dostawcy, nie dokładne pomiary całego rynku.",
+    "Zbadano Polskę oraz angielskie frazy na rynkach Wielkiej Brytanii i Niemiec. Liczby nie są wolumenem całej Europy.",
+    "Narzędzie nie wskazuje okresu uśredniania ani daty aktualizacji poszczególnych fraz.",
+    "Nie sumować wariantów bliskoznacznych jako osobnych potencjalnych klientów.",
+    "Konkurencja reklamowa w narzędziu nie jest oceną trudności pozycjonowania organicznego.",
+    "Brak wyniku w darmowym narzędziu nie oznacza zera wyszukiwań.",
+    "Frazy white label, makeup, organic i nazwy innych firm nie stały się deklaracjami oferty ADEX."
+  ],
+  "measured_keywords": [
+    {
+      "language": "PL",
+      "market": "Polska",
+      "keyword": "produkcja kosmetyków",
+      "monthly_search_estimate": 1000,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "PL",
+      "market": "Polska",
+      "keyword": "producent kosmetyków",
+      "monthly_search_estimate": 880,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "PL",
+      "market": "Polska",
+      "keyword": "produkcja kontraktowa kosmetyków",
+      "monthly_search_estimate": 170,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "PL",
+      "market": "Polska",
+      "keyword": "kosmetyki private label",
+      "monthly_search_estimate": 30,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "skincare private label",
+      "monthly_search_estimate": 110,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label cosmetics suppliers",
+      "monthly_search_estimate": 110,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label cosmetic manufacturing",
+      "monthly_search_estimate": 110,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label cosmetics",
+      "monthly_search_estimate": 90,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "contract manufacturing cosmetics",
+      "monthly_search_estimate": 90,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label skin care manufacturing",
+      "monthly_search_estimate": 90,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label skin care manufacturers",
+      "monthly_search_estimate": 90,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "oem cosmetic",
+      "monthly_search_estimate": 20,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label cosmetics europe",
+      "monthly_search_estimate": 10,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label skincare europe",
+      "monthly_search_estimate": 10,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label sheet masks",
+      "monthly_search_estimate": 10,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label body care",
+      "monthly_search_estimate": 10,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label body lotion manufacturers",
+      "monthly_search_estimate": 10,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Wielka Brytania",
+      "keyword": "private label lotions",
+      "monthly_search_estimate": 10,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "contract manufacturing cosmetics",
+      "monthly_search_estimate": 260,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "private label cosmetics suppliers",
+      "monthly_search_estimate": 90,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "private label cosmetic manufacturing",
+      "monthly_search_estimate": 90,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "private label cosmetics",
+      "monthly_search_estimate": 40,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "cosmetics private label",
+      "monthly_search_estimate": 40,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "oem cosmetic",
+      "monthly_search_estimate": 40,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "own label cosmetics",
+      "monthly_search_estimate": 40,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "private label skin care manufacturing",
+      "monthly_search_estimate": 40,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "skincare private label",
+      "monthly_search_estimate": 20,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "language": "EN",
+      "market": "Niemcy",
+      "keyword": "private label cosmetics europe",
+      "monthly_search_estimate": 10,
+      "source": "WordStream Free Keyword Tool",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "page_map": [
+    {
+      "url": "https://www.adexbeauty.com/",
+      "language": "EN",
+      "target_cluster": "private label cosmetics manufacturer Europe; OEM cosmetics manufacturer Europe",
+      "measured_supporting_keywords": [
+        "private label cosmetics",
+        "private label cosmetics europe",
+        "oem cosmetic"
+      ],
+      "scope": "Producent i model współpracy; Europa jako kryterium wyboru."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/",
+      "language": "PL",
+      "target_cluster": "producent kosmetyków private label i OEM",
+      "measured_supporting_keywords": [
+        "producent kosmetyków"
+      ],
+      "scope": "Producent dla marek, lokalizacja w Polsce i UE."
+    },
+    {
+      "url": "https://www.adexbeauty.com/manufacturing/",
+      "language": "EN",
+      "target_cluster": "cosmetics contract manufacturing Poland / Europe",
+      "measured_supporting_keywords": [
+        "contract manufacturing cosmetics",
+        "private label cosmetic manufacturing"
+      ],
+      "scope": "Zakres zlecenia, istniejąca receptura, droga do produkcji.",
+      "priority": "Wysoki: dopasowanie B2B oraz zmierzony popyt w UK i Niemczech."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/produkcja/",
+      "language": "PL",
+      "target_cluster": "produkcja kontraktowa kosmetyków; produkcja kosmetyków",
+      "measured_supporting_keywords": [
+        "produkcja kontraktowa kosmetyków",
+        "produkcja kosmetyków"
+      ],
+      "scope": "Odróżnienie usługi B2B od domowego wytwarzania kosmetyków."
+    },
+    {
+      "url": "https://www.adexbeauty.com/products/",
+      "language": "EN",
+      "target_cluster": "private label skincare; private label skin care manufacturers",
+      "measured_supporting_keywords": [
+        "skincare private label",
+        "private label skin care manufacturers"
+      ],
+      "scope": "Wybór kategorii i przejście do konkretnego produktu."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/produkty/",
+      "language": "PL",
+      "target_cluster": "kosmetyki private label; kosmetyki pod własną marką",
+      "measured_supporting_keywords": [
+        "kosmetyki private label"
+      ],
+      "scope": "Katalog faktycznych kategorii ADEX."
+    },
+    {
+      "url": "https://www.adexbeauty.com/products/sheet-masks/",
+      "language": "EN",
+      "target_cluster": "private label sheet mask manufacturer Europe",
+      "measured_supporting_keywords": [
+        "private label sheet masks"
+      ],
+      "scope": "Format, serum, ocena próbek i brief maski."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/produkty/maski-w-plachcie/",
+      "language": "PL",
+      "target_cluster": "producent masek w płachcie; maski w płachcie private label",
+      "measured_supporting_keywords": [],
+      "scope": "Frazy opisujące ofertę; brak potwierdzonego wolumenu PL."
+    },
+    {
+      "url": "https://www.adexbeauty.com/products/hydrogel-eye-patches/",
+      "language": "EN",
+      "target_cluster": "private label hydrogel eye patches manufacturer",
+      "measured_supporting_keywords": [],
+      "scope": "Brak wyniku dla hydrogel eye patches manufacturer w badaniu UK; bez przypisywania zera."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/produkty/hydrozelowe-platki-pod-oczy/",
+      "language": "PL",
+      "target_cluster": "producent hydrożelowych płatków pod oczy; płatki pod oczy private label",
+      "measured_supporting_keywords": [],
+      "scope": "Dopasowanie do produktu; wolumen PL niepotwierdzony."
+    },
+    {
+      "url": "https://www.adexbeauty.com/products/foot-masks/",
+      "language": "EN",
+      "target_cluster": "private label foot masks; cosmetic sock manufacturer",
+      "measured_supporting_keywords": [],
+      "scope": "Brak wyniku dla private label foot masks w badaniu UK; bez przypisywania zera."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/produkty/maski-do-stop/",
+      "language": "PL",
+      "target_cluster": "producent masek do stóp; skarpetki kosmetyczne private label",
+      "measured_supporting_keywords": [],
+      "scope": "Dopasowanie do produktu; wolumen PL niepotwierdzony."
+    },
+    {
+      "url": "https://www.adexbeauty.com/products/hand-masks/",
+      "language": "EN",
+      "target_cluster": "private label hand masks; cosmetic glove manufacturer",
+      "measured_supporting_keywords": [],
+      "scope": "Brak wyniku dla private label hand masks w badaniu UK; bez przypisywania zera."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/produkty/maski-do-dloni/",
+      "language": "PL",
+      "target_cluster": "producent masek do dłoni; rękawiczki kosmetyczne private label",
+      "measured_supporting_keywords": [],
+      "scope": "Dopasowanie do produktu; wolumen PL niepotwierdzony."
+    },
+    {
+      "url": "https://www.adexbeauty.com/products/body-care/",
+      "language": "EN",
+      "target_cluster": "private label body care; private label body lotion manufacturers",
+      "measured_supporting_keywords": [
+        "private label body care",
+        "private label body lotion manufacturers",
+        "private label lotions"
+      ],
+      "scope": "Balsamy, kremy, aplikacja, opakowanie i brief."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/produkty/pielegnacja-ciala/",
+      "language": "PL",
+      "target_cluster": "producent kosmetyków do ciała; balsamy i kremy private label",
+      "measured_supporting_keywords": [],
+      "scope": "Dopasowanie do potwierdzonej kategorii; wolumen PL niepotwierdzony."
+    },
+    {
+      "url": "https://www.adexbeauty.com/research-development/",
+      "language": "EN",
+      "target_cluster": "cosmetic formulation; cosmetic product development",
+      "measured_supporting_keywords": [],
+      "scope": "Informacje wspierające wybór producenta; bez deklarowanego wolumenu."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/badania-i-rozwoj/",
+      "language": "PL",
+      "target_cluster": "opracowanie receptur kosmetycznych; rozwój kosmetyków",
+      "measured_supporting_keywords": [],
+      "scope": "Informacje wspierające wybór producenta; bez deklarowanego wolumenu."
+    },
+    {
+      "url": "https://www.adexbeauty.com/quality-compliance/",
+      "language": "EN",
+      "target_cluster": "cosmetic product documentation; cosmetics quality",
+      "measured_supporting_keywords": [],
+      "scope": "Zakres odpowiedzialności i dokumentacja; bez deklarowanego wolumenu."
+    },
+    {
+      "url": "https://www.adexbeauty.com/pl/jakosc-i-dokumentacja/",
+      "language": "PL",
+      "target_cluster": "dokumentacja kosmetyków; jakość produkcji kosmetyków",
+      "measured_supporting_keywords": [],
+      "scope": "Zakres odpowiedzialności i dokumentacja; bez deklarowanego wolumenu."
+    }
+  ],
+  "gsc_baseline": {
+    "visible_period": "2026-12-02 — 2026-12-03",
+    "clicks": 9,
+    "impressions": 91,
+    "top_visible_queries": [
+      {
+        "query": "adex beauty & care",
+        "clicks": 6,
+        "impressions": 18
+      },
+      {
+        "query": "adex",
+        "clicks": 0,
+        "impressions": 15
+      },
+      {
+        "query": "adex cosmetics",
+        "clicks": 0,
+        "impressions": 8
+      }
+    ],
+    "caution": "Wyniki domeny z dwóch dni, głównie zapytania markowe; nie są miarą popytu na rynku."
+  },
+  "no_result_checks": [
+    {
+      "market": "United Kingdom",
+      "keyword": "hydrogel eye patches manufacturer",
+      "monthly_search_estimate": null,
+      "result": "No Results; brak danych nie jest zerem wyszukiwań"
+    },
+    {
+      "market": "United Kingdom",
+      "keyword": "private label foot masks",
+      "monthly_search_estimate": null,
+      "result": "No Results; brak danych nie jest zerem wyszukiwań"
+    },
+    {
+      "market": "United Kingdom",
+      "keyword": "private label hand masks",
+      "monthly_search_estimate": null,
+      "result": "No Results; brak danych nie jest zerem wyszukiwań"
+    }
+  ],
+  "research_queries_count": 12
+}

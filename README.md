@@ -17,6 +17,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory site
 
 Treści i szablony: `build/generate.py`. Wspólne style i skrypty: `build/site.css`, `build/site.js`, `build/contact.mjs`. Zmieniaj źródła i ponownie generuj `site/`; nie edytuj wygenerowanych stron osobno. Font Plus Jakarta Sans jest dostarczany lokalnie wraz z licencją OFL w `site/assets/fonts/`.
 
+Rozbudowane treści oferty EN/PL są w `build/offer_content.py`: katalog, pięć kategorii produktów, produkcja, R&D i jakość. Mapa grup fraz i potwierdzone szacunki wyszukiwań są w `docs/seo/keyword-map-2026-12-05.json`; każda liczba ma przypisany rynek i źródło. Frazy bez danych nie otrzymują wymyślonych wolumenów. Aktualizacja produkcyjna obejmuje tylko zmienione pliki HTML, z osobną kopią do przywrócenia; nie publikuje automatycznie wersji roboczej.
+
 ## Przygotowanie cyber_Folks bez przełączenia domeny
 
 Domyślne polecenia nadal dotyczą wyłącznie `adexabc.com`. Oddzielny profil produkcyjny używa `build/site.production.json` i zapisuje wynik w ignorowanym katalogu `dist/production`:
